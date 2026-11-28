@@ -11,7 +11,7 @@ ExternalProject_Add(qbittorrent
     GIT_CLONE_FLAGS "--depth=1 --filter=tree:0"
     GIT_PROGRESS TRUE
     GIT_REMOTE_NAME origin
-    GIT_TAG v5_2_x
+    GIT_TAG v5_3_x
     UPDATE_COMMAND ""
     PATCH_COMMAND ${EXEC} ${GIT_EXECUTABLE} am --3way ${CMAKE_CURRENT_SOURCE_DIR}/qbittorrent-*.patch
     CONFIGURE_ENVIRONMENT_MODIFICATION
@@ -33,6 +33,7 @@ ExternalProject_Add(qbittorrent
     BUILD_ENVIRONMENT_MODIFICATION
         _PACKAGE_NAME=set:${package}
         _BINARY_DIR=set:<BINARY_DIR>
+        _IS_UNWIND_ALLOWED=set:1
         _IS_EXCEPTIONS_ALLOWED=set:1
     BUILD_COMMAND ${EXEC} ninja -C <BINARY_DIR>
     INSTALL_COMMAND ${CMAKE_COMMAND} -E copy <BINARY_DIR>/qbittorrent.exe ${MINGW_INSTALL_PREFIX}/bin/qbittorrent.exe

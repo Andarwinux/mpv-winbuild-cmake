@@ -11,7 +11,7 @@ ExternalProject_Add(libtorrent
     GIT_SUBMODULES deps/try_signal
     GIT_PROGRESS TRUE
     GIT_REMOTE_NAME origin
-    GIT_TAG RC_2_0
+    GIT_TAG RC_2_1
     UPDATE_COMMAND ""
     CONFIGURE_ENVIRONMENT_MODIFICATION
         _IS_CONFIGURE=set:1

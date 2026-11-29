@@ -1,4 +1,4 @@
-From 12483fe5c0cb5f7d4c71843a3d328c9ad1439e15 Mon Sep 17 00:00:00 2001
+From 852a68179a154f799e855a8e5ff4d0bab55a59af Mon Sep 17 00:00:00 2001
 From: _ <>
 Date: Sun, 10 May 2026 00:00:00 +0000
 Subject: [PATCH] remove shit
@@ -241,7 +241,7 @@ index c1d951c..9bc83d6 100644
  #endif
      (void)p;
 diff --git a/source/common/x86/asm-primitives.cpp b/source/common/x86/asm-primitives.cpp
-index a62db64..76f844c 100644
+index ba5a786..ee51197 100644
 --- a/source/common/x86/asm-primitives.cpp
 +++ b/source/common/x86/asm-primitives.cpp
 @@ -912,7 +912,7 @@ void setupAssemblyPrimitives(EncoderPrimitives &p, int cpuMask) // Main10
@@ -253,7 +253,7 @@ index a62db64..76f844c 100644
      {
          /* We do not differentiate CPUs which support MMX and not SSE2. We only check
           * for SSE2 and then use both MMX and SSE2 functions */
-@@ -1107,7 +1107,7 @@ void setupAssemblyPrimitives(EncoderPrimitives &p, int cpuMask) // Main10
+@@ -1106,7 +1106,7 @@ void setupAssemblyPrimitives(EncoderPrimitives &p, int cpuMask) // Main10
          ALL_LUMA_TU(count_nonzero, count_nonzero, sse2);
          p.propagateCost = PFX(mbtree_propagate_cost_sse2);
      }
@@ -262,7 +262,7 @@ index a62db64..76f844c 100644
      {
  #if X86_64
          ALL_CHROMA_420_PU(filter_hpp, interp_4tap_horiz_pp, sse3);
-@@ -1118,7 +1118,7 @@ void setupAssemblyPrimitives(EncoderPrimitives &p, int cpuMask) // Main10
+@@ -1117,7 +1117,7 @@ void setupAssemblyPrimitives(EncoderPrimitives &p, int cpuMask) // Main10
          ALL_CHROMA_444_PU(filter_hps, interp_4tap_horiz_ps, sse3);
  #endif
      }
@@ -271,7 +271,7 @@ index a62db64..76f844c 100644
      {
          ASSIGN2(p.scale1D_128to64, scale1D_128to64_ssse3);
          p.scale2D_64to32 = PFX(scale2D_64to32_ssse3);
-@@ -1186,7 +1186,7 @@ void setupAssemblyPrimitives(EncoderPrimitives &p, int cpuMask) // Main10
+@@ -1185,7 +1185,7 @@ void setupAssemblyPrimitives(EncoderPrimitives &p, int cpuMask) // Main10
          p.fix8Unpack = PFX(cutree_fix8_unpack_ssse3);
          p.fix8Pack = PFX(cutree_fix8_pack_ssse3);
      }
@@ -280,7 +280,7 @@ index a62db64..76f844c 100644
      {
  #if X86_64
          p.pelFilterLumaStrong[0] = PFX(pelFilterLumaStrong_V_sse4);
-@@ -1329,7 +1329,7 @@ void setupAssemblyPrimitives(EncoderPrimitives &p, int cpuMask) // Main10
+@@ -1336,7 +1336,7 @@ void setupAssemblyPrimitives(EncoderPrimitives &p, int cpuMask) // Main10
  #endif
      }
  #if X86_64
@@ -289,7 +289,7 @@ index a62db64..76f844c 100644
      {
          // p.pu[LUMA_4x4].satd = p.cu[BLOCK_4x4].sa8d = PFX(pixel_satd_4x4_avx); fails tests
          p.chroma[X265_CSP_I422].pu[CHROMA_422_16x24].satd = PFX(pixel_satd_16x24_avx);
-@@ -1455,8 +1455,8 @@ void setupAssemblyPrimitives(EncoderPrimitives &p, int cpuMask) // Main10
+@@ -1462,8 +1462,8 @@ void setupAssemblyPrimitives(EncoderPrimitives &p, int cpuMask) // Main10
          // 64 X N
          p.cu[BLOCK_64x64].copy_sp = (copy_sp_t)PFX(blockcopy_ss_64x64_avx);
  
@@ -300,7 +300,7 @@ index a62db64..76f844c 100644
  
          p.pu[LUMA_64x16].copy_pp = (copy_pp_t)PFX(blockcopy_ss_64x16_avx);
          p.pu[LUMA_64x32].copy_pp = (copy_pp_t)PFX(blockcopy_ss_64x32_avx);
-@@ -1464,7 +1464,7 @@ void setupAssemblyPrimitives(EncoderPrimitives &p, int cpuMask) // Main10
+@@ -1471,7 +1471,7 @@ void setupAssemblyPrimitives(EncoderPrimitives &p, int cpuMask) // Main10
          p.pu[LUMA_64x64].copy_pp = (copy_pp_t)PFX(blockcopy_ss_64x64_avx);
          p.propagateCost = PFX(mbtree_propagate_cost_avx);
      }
@@ -309,7 +309,7 @@ index a62db64..76f844c 100644
      {
          //p.pu[LUMA_4x4].satd = p.cu[BLOCK_4x4].sa8d = PFX(pixel_satd_4x4_xop); this one is broken
          ALL_LUMA_PU(satd, pixel_satd, xop);
-@@ -1475,7 +1475,7 @@ void setupAssemblyPrimitives(EncoderPrimitives &p, int cpuMask) // Main10
+@@ -1482,7 +1482,7 @@ void setupAssemblyPrimitives(EncoderPrimitives &p, int cpuMask) // Main10
          p.frameInitLowres = PFX(frame_init_lowres_core_xop);
          p.frameInitLowerRes = PFX(frame_init_lowres_core_xop);
      }
@@ -318,7 +318,7 @@ index a62db64..76f844c 100644
      {
  #if X86_64
          p.cu[BLOCK_4x4].psyRdoQuantAll = PFX(psyRdoQuantAll4_avx2);
-@@ -2308,8 +2308,8 @@ void setupAssemblyPrimitives(EncoderPrimitives &p, int cpuMask) // Main10
+@@ -2322,8 +2322,8 @@ void setupAssemblyPrimitives(EncoderPrimitives &p, int cpuMask) // Main10
          p.chroma[X265_CSP_I444].pu[LUMA_64x48].filter_vsp = PFX(interp_4tap_vert_sp_64x48_avx2);
          p.chroma[X265_CSP_I444].pu[LUMA_64x64].filter_vsp = PFX(interp_4tap_vert_sp_64x64_avx2);
  
@@ -329,7 +329,7 @@ index a62db64..76f844c 100644
  
          p.propagateCost = PFX(mbtree_propagate_cost_avx2);
          p.fix8Unpack = PFX(cutree_fix8_unpack_avx2);
-@@ -2359,13 +2359,18 @@ void setupAssemblyPrimitives(EncoderPrimitives &p, int cpuMask) // Main10
+@@ -2373,13 +2373,18 @@ void setupAssemblyPrimitives(EncoderPrimitives &p, int cpuMask) // Main10
          p.cu[LUMA_32x32].sa8d = PFX(pixel_sa8d_32x32_avx2);
  #endif
  
@@ -350,7 +350,7 @@ index a62db64..76f844c 100644
      {
          p.pu[LUMA_8x8].sad_x4 = PFX(pixel_sad_x4_8x8_avx512);
          p.cu[BLOCK_16x16].var = PFX(pixel_var_16x16_avx512);
-@@ -2430,9 +2435,9 @@ void setupAssemblyPrimitives(EncoderPrimitives &p, int cpuMask) // Main10
+@@ -2444,9 +2449,9 @@ void setupAssemblyPrimitives(EncoderPrimitives &p, int cpuMask) // Main10
          p.pu[LUMA_32x64].convert_p2s[NONALIGNED] = PFX(filterPixelToShort_32x64_avx512);
          p.pu[LUMA_48x64].convert_p2s[NONALIGNED] = PFX(filterPixelToShort_48x64_avx512);
  
@@ -363,7 +363,7 @@ index a62db64..76f844c 100644
          p.chroma[X265_CSP_I420].pu[CHROMA_420_32x8].p2s[NONALIGNED] = PFX(filterPixelToShort_32x8_avx512);
          p.chroma[X265_CSP_I420].pu[CHROMA_420_32x16].p2s[NONALIGNED] = PFX(filterPixelToShort_32x16_avx512);
          p.chroma[X265_CSP_I420].pu[CHROMA_420_32x24].p2s[NONALIGNED] = PFX(filterPixelToShort_32x24_avx512);
-@@ -2441,9 +2446,9 @@ void setupAssemblyPrimitives(EncoderPrimitives &p, int cpuMask) // Main10
+@@ -2455,9 +2460,9 @@ void setupAssemblyPrimitives(EncoderPrimitives &p, int cpuMask) // Main10
          p.chroma[X265_CSP_I422].pu[CHROMA_422_32x32].p2s[NONALIGNED] = PFX(filterPixelToShort_32x32_avx512);
          p.chroma[X265_CSP_I422].pu[CHROMA_422_32x48].p2s[NONALIGNED] = PFX(filterPixelToShort_32x48_avx512);
          p.chroma[X265_CSP_I422].pu[CHROMA_422_32x64].p2s[NONALIGNED] = PFX(filterPixelToShort_32x64_avx512);
@@ -376,7 +376,7 @@ index a62db64..76f844c 100644
          p.chroma[X265_CSP_I444].pu[LUMA_32x8].p2s[NONALIGNED] = PFX(filterPixelToShort_32x8_avx512);
          p.chroma[X265_CSP_I444].pu[LUMA_32x16].p2s[NONALIGNED] = PFX(filterPixelToShort_32x16_avx512);
          p.chroma[X265_CSP_I444].pu[LUMA_32x24].p2s[NONALIGNED] = PFX(filterPixelToShort_32x24_avx512);
-@@ -3221,7 +3226,7 @@ void setupAssemblyPrimitives(EncoderPrimitives &p, int cpuMask) // Main
+@@ -3244,7 +3249,7 @@ void setupAssemblyPrimitives(EncoderPrimitives &p, int cpuMask) // Main
      p.scanPosLast = PFX(scanPosLast_x64);
  #endif
  
@@ -385,7 +385,7 @@ index a62db64..76f844c 100644
      {
          /* We do not differentiate CPUs which support MMX and not SSE2. We only check
           * for SSE2 and then use both MMX and SSE2 functions */
-@@ -3397,7 +3402,7 @@ void setupAssemblyPrimitives(EncoderPrimitives &p, int cpuMask) // Main
+@@ -3420,7 +3425,7 @@ void setupAssemblyPrimitives(EncoderPrimitives &p, int cpuMask) // Main
          ALL_LUMA_TU(count_nonzero, count_nonzero, sse2);
          p.propagateCost = PFX(mbtree_propagate_cost_sse2);
      }
@@ -394,7 +394,7 @@ index a62db64..76f844c 100644
      {
          ALL_CHROMA_420_PU(filter_hpp, interp_4tap_horiz_pp, sse3);
          ALL_CHROMA_422_PU(filter_hpp, interp_4tap_horiz_pp, sse3);
-@@ -3406,7 +3411,7 @@ void setupAssemblyPrimitives(EncoderPrimitives &p, int cpuMask) // Main
+@@ -3429,7 +3434,7 @@ void setupAssemblyPrimitives(EncoderPrimitives &p, int cpuMask) // Main
          ALL_CHROMA_422_PU(filter_hps, interp_4tap_horiz_ps, sse3);
          ALL_CHROMA_444_PU(filter_hps, interp_4tap_horiz_ps, sse3);
      }
@@ -403,7 +403,7 @@ index a62db64..76f844c 100644
      {
          p.pu[LUMA_8x16].sad_x3 = PFX(pixel_sad_x3_8x16_ssse3);
          p.pu[LUMA_8x32].sad_x3 = PFX(pixel_sad_x3_8x32_ssse3);
-@@ -3499,7 +3504,7 @@ void setupAssemblyPrimitives(EncoderPrimitives &p, int cpuMask) // Main
+@@ -3522,7 +3527,7 @@ void setupAssemblyPrimitives(EncoderPrimitives &p, int cpuMask) // Main
          p.fix8Unpack = PFX(cutree_fix8_unpack_ssse3);
          p.fix8Pack = PFX(cutree_fix8_pack_ssse3);
      }
@@ -412,7 +412,7 @@ index a62db64..76f844c 100644
      {
          p.sign = PFX(calSign_sse4);
          p.saoCuOrgE0 = PFX(saoCuOrgE0_sse4);
-@@ -3609,7 +3614,7 @@ void setupAssemblyPrimitives(EncoderPrimitives &p, int cpuMask) // Main
+@@ -3640,7 +3645,7 @@ void setupAssemblyPrimitives(EncoderPrimitives &p, int cpuMask) // Main
  #endif
          p.costCoeffRemain = PFX(costCoeffRemain_sse4);
      }
@@ -421,7 +421,7 @@ index a62db64..76f844c 100644
      {
          p.pu[LUMA_4x4].satd = p.cu[BLOCK_4x4].sa8d = PFX(pixel_satd_4x4_avx);
          p.chroma[X265_CSP_I422].pu[CHROMA_422_16x24].satd = PFX(pixel_satd_16x24_avx);
-@@ -3707,11 +3712,11 @@ void setupAssemblyPrimitives(EncoderPrimitives &p, int cpuMask) // Main
+@@ -3738,11 +3743,11 @@ void setupAssemblyPrimitives(EncoderPrimitives &p, int cpuMask) // Main
  
          p.pu[LUMA_48x64].copy_pp = PFX(blockcopy_pp_48x64_avx);
  
@@ -436,7 +436,7 @@ index a62db64..76f844c 100644
      {
          //p.pu[LUMA_4x4].satd = p.cu[BLOCK_4x4].sa8d = PFX(pixel_satd_4x4_xop); this one is broken
          ALL_LUMA_PU(satd, pixel_satd, xop);
-@@ -3724,7 +3729,7 @@ void setupAssemblyPrimitives(EncoderPrimitives &p, int cpuMask) // Main
+@@ -3755,7 +3760,7 @@ void setupAssemblyPrimitives(EncoderPrimitives &p, int cpuMask) // Main
  
      }
  #if X86_64
@@ -445,7 +445,7 @@ index a62db64..76f844c 100644
      {
  #if X86_64
          p.cu[BLOCK_4x4].psyRdoQuantAll = PFX(psyRdoQuantAll4_avx2);
-@@ -4701,15 +4706,15 @@ void setupAssemblyPrimitives(EncoderPrimitives &p, int cpuMask) // Main
+@@ -4740,15 +4745,15 @@ void setupAssemblyPrimitives(EncoderPrimitives &p, int cpuMask) // Main
          p.chroma[X265_CSP_I444].pu[LUMA_64x32].filter_vpp = PFX(interp_4tap_vert_pp_64x32_avx2);
          p.chroma[X265_CSP_I444].pu[LUMA_64x16].filter_vpp = PFX(interp_4tap_vert_pp_64x16_avx2);
  
@@ -464,7 +464,7 @@ index a62db64..76f844c 100644
          {
              p.scanPosLast = PFX(scanPosLast_avx2_bmi2);
              p.costCoeffNxN = PFX(costCoeffNxN_avx2_bmi2);
-@@ -4765,7 +4770,12 @@ void setupAssemblyPrimitives(EncoderPrimitives &p, int cpuMask) // Main
+@@ -4804,7 +4809,12 @@ void setupAssemblyPrimitives(EncoderPrimitives &p, int cpuMask) // Main
          p.cu[BLOCK_64x64].normFact = PFX(normFact64_avx2);
  
      }
@@ -476,8 +476,8 @@ index a62db64..76f844c 100644
 +    #endif
 +    if (avx512)
      {
-         p.pu[LUMA_32x8].sad = PFX(pixel_sad_32x8_avx512);
-       //  p.pu[LUMA_32x16].sad = PFX(pixel_sad_32x16_avx512);
+ #if X86_64
+         p.cu[BLOCK_64x64].intra_pred[PLANAR_IDX] = PFX(intra_pred_planar64_avx512);
 diff --git a/source/common/x86/x86inc.asm b/source/common/x86/x86inc.asm
 index 4e0edf6..74ba5b7 100644
 --- a/source/common/x86/x86inc.asm

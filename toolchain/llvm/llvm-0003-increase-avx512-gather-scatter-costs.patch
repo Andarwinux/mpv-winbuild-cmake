@@ -1,19 +1,28 @@
-From c38c053b643a1d38808f40cd11c4748a8ab4a9a7 Mon Sep 17 00:00:00 2001
+From 22cc7e6307de8136ce4204728cb3607c0dbefa5d Mon Sep 17 00:00:00 2001
 From: _ <>
 Date: Tue, 26 May 2026 00:00:00 +0000
 Subject: [PATCH] increase avx512 gather/scatter costs
 
 ---
- llvm/lib/Target/X86/X86TargetTransformInfo.cpp | 18 ++++++++++++++++--
- .../lib/Transforms/Vectorize/LoopVectorize.cpp |  7 +++----
- llvm/lib/Transforms/Vectorize/VPlanRecipes.cpp |  2 +-
- 3 files changed, 20 insertions(+), 7 deletions(-)
+ .../lib/Target/X86/X86TargetTransformInfo.cpp | 21 ++++++++++++++++---
+ .../Transforms/Vectorize/LoopVectorize.cpp    |  7 +++----
+ .../lib/Transforms/Vectorize/VPlanRecipes.cpp |  2 +-
+ 3 files changed, 22 insertions(+), 8 deletions(-)
 
 diff --git a/llvm/lib/Target/X86/X86TargetTransformInfo.cpp b/llvm/lib/Target/X86/X86TargetTransformInfo.cpp
-index fe0930e261..36b9e93ebf 100644
+index e973d566a..9e7fd45fa 100644
 --- a/llvm/lib/Target/X86/X86TargetTransformInfo.cpp
 +++ b/llvm/lib/Target/X86/X86TargetTransformInfo.cpp
-@@ -2054,6 +2054,7 @@ InstructionCost X86TTIImpl::getShuffleCost(
+@@ -220,6 +220,8 @@ InstructionCost X86TTIImpl::getArithmeticInstrCost(
+     ArrayRef<const Value *> Args, const Instruction *CtxI,
+     const TargetLibraryInfo *TLibInfo, ArrayRef<const Value *> Scalars) const {
+ 
++  if (Ty->getScalarSizeInBits() == 1 && Ty->isVectorTy() && DL.getTypeSizeInBits(Ty) > 64) return InstructionCost::getInvalid();
++
+   // vXi8 multiplications are always promoted to vXi16.
+   // Sub-128-bit types can be extended/packed more efficiently.
+   if (Opcode == Instruction::Mul && Ty->isVectorTy() &&
+@@ -2045,6 +2047,7 @@ InstructionCost X86TTIImpl::getShuffleCost(
    // vector and cheap if the subvectors are aligned.
    if (Kind == TTI::SK_ExtractSubvector && LT.second.isVector()) {
      int NumElts = LT.second.getVectorNumElements();
@@ -21,7 +30,7 @@ index fe0930e261..36b9e93ebf 100644
      if ((Index % NumElts) == 0)
        return TTI::TCC_Free;
      std::pair<InstructionCost, MVT> SubLT = getTypeLegalizationCost(SubTp);
-@@ -2114,6 +2115,7 @@ InstructionCost X86TTIImpl::getShuffleCost(
+@@ -2105,6 +2108,7 @@ InstructionCost X86TTIImpl::getShuffleCost(
        bool MatchingTypes =
            NumElts == NumSubElts &&
            (SubTp->getElementCount().getKnownMinValue() % NumSubElts) == 0;
@@ -29,17 +38,23 @@ index fe0930e261..36b9e93ebf 100644
        if ((Index % NumSubElts) == 0 && (NumElts % NumSubElts) == 0)
          return MatchingTypes ? TTI::TCC_Free : SubLT.first;
      }
-@@ -3868,6 +3870,9 @@ InstructionCost X86TTIImpl::getCmpSelInstrCost(
+@@ -3855,10 +3859,15 @@ InstructionCost X86TTIImpl::getCmpSelInstrCost(
+     TTI::TargetCostKind CostKind, TTI::OperandValueInfo Op1Info,
+     TTI::OperandValueInfo Op2Info, const Instruction *I) const {
+   // Early out if this type isn't scalar/vector integer/float.
++  if(ValTy->isVectorTy() && ValTy->isPtrOrPtrVectorTy() && DL.getTypeSizeInBits(ValTy) > 512) return InstructionCost::getInvalid();
+   if (!(ValTy->isIntOrIntVectorTy() || ValTy->isFPOrFPVectorTy()))
      return BaseT::getCmpSelInstrCost(Opcode, ValTy, CondTy, VecPred, CostKind,
                                       Op1Info, Op2Info, I);
  
-+  if(DL.getTypeSizeInBits(ValTy) > 512 || !ST->useAVX512Regs() && DL.getTypeSizeInBits(ValTy) > 256) return InstructionCost::getInvalid();
-+  if(ValTy->getScalarSizeInBits() == 1 && ST->hasBWI()) return DL.getTypeSizeInBits(ValTy) > 64 ? InstructionCost::getInvalid() : 4;
++  unsigned size = DL.getTypeSizeInBits(ValTy);
++  if(size > 512 || !ST->useAVX512Regs() && size > 256) return InstructionCost::getInvalid();
++  if(Opcode == Instruction::Select && ValTy->getScalarSizeInBits() == 1 && ST->hasBWI()) return (size == 1 || size == 2 || size == 4 || size == 8 || size == 16 || size == 32 || size == 64) ? size : InstructionCost::getInvalid();
 +
    // Legalize the type.
    std::pair<InstructionCost, MVT> LT = getTypeLegalizationCost(ValTy);
  
-@@ -5168,6 +5173,9 @@ X86TTIImpl::getIntrinsicInstrCost(const IntrinsicCostAttributes &ICA,
+@@ -5159,6 +5168,9 @@ X86TTIImpl::getIntrinsicInstrCost(const IntrinsicCostAttributes &ICA,
    case Intrinsic::mask_beforefirst:
      ISD = ISD::MASK_BEFOREFIRST;
      break;
@@ -49,7 +64,7 @@ index fe0930e261..36b9e93ebf 100644
    case Intrinsic::maxnum:
    case Intrinsic::minnum:
      // FMINNUM has same costs so don't duplicate.
-@@ -5494,10 +5502,10 @@ InstructionCost X86TTIImpl::getVectorInstrCost(
+@@ -5485,10 +5497,10 @@ InstructionCost X86TTIImpl::getVectorInstrCost(
    if (Index != -1U && (Opcode == Instruction::ExtractElement ||
                         Opcode == Instruction::InsertElement)) {
      // Extraction of vXi1 elements are now efficiently handled by MOVMSK.
@@ -58,35 +73,34 @@ index fe0930e261..36b9e93ebf 100644
          ScalarType->getScalarSizeInBits() == 1 &&
          cast<FixedVectorType>(Val)->getNumElements() > 1)
 -      return 1;
-+      return 5;
++      return cast<FixedVectorType>(Val)->getNumElements() > 64 ? InstructionCost::getInvalid() : 16;
  
      // Legalize the type.
      std::pair<InstructionCost, MVT> LT = getTypeLegalizationCost(Val);
-@@ -7756,6 +7764,7 @@ InstructionCost X86TTIImpl::getInterleavedMemoryOpCostAVX512(
-     ArrayRef<unsigned> Indices, Align Alignment, unsigned AddressSpace,
-     TTI::TargetCostKind CostKind, bool UseMaskForCond,
-     bool UseMaskForGaps) const {
-+
-   // VecTy for interleave memop is <VF*Factor x Elt>.
-   // So, for VF=4, Interleave Factor = 3, Element type = i32 we have
-   // VecTy = <12 x i32>.
-@@ -7785,6 +7794,11 @@ InstructionCost X86TTIImpl::getInterleavedMemoryOpCostAVX512(
+@@ -5564,7 +5576,7 @@ InstructionCost X86TTIImpl::getVectorInstrCost(
+ 
+     // Consider cheap cases.
+     if (IsCheapPInsrPExtrInsertPS())
+-      return 1 + RegisterFileMoveCost;
++      return SizeInBits > 512 ? InstructionCost::getInvalid() : 4;
+ 
+     // For extractions we just need to shuffle the element to index 0, which
+     // should be very cheap (assume cost = 1). For insertions we need to shuffle
+@@ -7776,6 +7788,9 @@ InstructionCost X86TTIImpl::getInterleavedMemoryOpCostAVX512(
    MVT VT =
        MVT::getVectorVT(TLI->getSimpleValueType(DL, VecTy->getScalarType()), VF);
  
-+  if((Factor == 2 || Factor == 3 || Factor == 4 || Factor == 6) && DL.getTypeSizeInBits(VecTy) <= 2048) {
-+    if((UseMaskedMemOp && (Factor != 6) && DL.getTypeSizeInBits(VecTy) <= 512) || !UseMaskedMemOp) return 8 + DL.getTypeSizeInBits(VecTy) / 512 * 8;
-+  }
-+  return InstructionCost::getInvalid();
++  if(DL.getTypeSizeInBits(VecTy) > 2048) return InstructionCost::getInvalid();
++  if(UseMaskedMemOp && (Factor > 4 || DL.getTypeSizeInBits(VecTy) > 512)) return InstructionCost::getInvalid();
 +
    InstructionCost MaskCost;
    if (UseMaskedMemOp) {
      APInt DemandedLoadStoreElts = APInt::getZero(VecTy->getNumElements());
 diff --git a/llvm/lib/Transforms/Vectorize/LoopVectorize.cpp b/llvm/lib/Transforms/Vectorize/LoopVectorize.cpp
-index 3e63061477..244f69f23a 100644
+index 54b28d828..6c2896872 100644
 --- a/llvm/lib/Transforms/Vectorize/LoopVectorize.cpp
 +++ b/llvm/lib/Transforms/Vectorize/LoopVectorize.cpp
-@@ -3554,7 +3554,7 @@ LoopVectorizationPlanner::selectInterleaveCount(VPlan &Plan, ElementCount VF,
+@@ -3505,7 +3505,7 @@ LoopVectorizationPlanner::selectInterleaveCount(VPlan &Plan, ElementCount VF,
  
    // Interleave if we vectorized this loop and there is a reduction that could
    // benefit from interleaving.
@@ -95,7 +109,7 @@ index 3e63061477..244f69f23a 100644
      LLVM_DEBUG(dbgs() << "LV: Interleaving because of reductions.\n");
      return IC;
    }
-@@ -4314,11 +4314,10 @@ void LoopVectorizationCostModel::setCostBasedWideningDecision(ElementCount VF) {
+@@ -4270,11 +4270,10 @@ void LoopVectorizationCostModel::setCostBasedWideningDecision(ElementCount VF) {
        // write down this decision and use it during vectorization.
        InstructionCost Cost;
        InstWidening Decision;
@@ -110,7 +124,7 @@ index 3e63061477..244f69f23a 100644
          Cost = GatherScatterCost;
        } else {
 diff --git a/llvm/lib/Transforms/Vectorize/VPlanRecipes.cpp b/llvm/lib/Transforms/Vectorize/VPlanRecipes.cpp
-index 40abcef958..a9e2bc5c0d 100644
+index 40abcef95..a9e2bc5c0 100644
 --- a/llvm/lib/Transforms/Vectorize/VPlanRecipes.cpp
 +++ b/llvm/lib/Transforms/Vectorize/VPlanRecipes.cpp
 @@ -4617,7 +4617,7 @@ InstructionCost VPWidenMemoryRecipe::computeCost(ElementCount VF,

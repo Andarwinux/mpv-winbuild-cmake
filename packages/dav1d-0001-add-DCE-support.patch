@@ -1,4 +1,4 @@
-From 53d955b1be8297c9d364c0e7fbd356cc3b918074 Mon Sep 17 00:00:00 2001
+From 36ef299176fd8614216986a6a482859634b27149 Mon Sep 17 00:00:00 2001
 From: _ <>
 Date: Wed, 14 Jan 2026 00:00:00 +0000
 Subject: [PATCH] add DCE support
@@ -14,6 +14,7 @@ Subject: [PATCH] add DCE support
  src/x86/itx_avx2.asm     |  2 ++
  src/x86/itx_avx512.asm   |  6 ++++--
  src/x86/itx_sse.asm      |  2 ++
+ src/x86/lf_mask.asm      |  2 +-
  src/x86/mc16_avx2.asm    |  2 ++
  src/x86/mc16_avx512.asm  | 32 +++++++++++++++++---------------
  src/x86/mc16_sse.asm     |  2 ++
@@ -21,7 +22,7 @@ Subject: [PATCH] add DCE support
  src/x86/mc_avx512.asm    | 40 +++++++++++++++++++++-------------------
  src/x86/mc_sse.asm       |  2 ++
  src/x86/msac.asm         |  2 +-
- 17 files changed, 87 insertions(+), 50 deletions(-)
+ 18 files changed, 88 insertions(+), 51 deletions(-)
 
 diff --git a/src/arm/cpu.c b/src/arm/cpu.c
 index c895049..7dce9f8 100644
@@ -273,6 +274,19 @@ index ec7e3a5..a215e3f 100644
  %include "config.asm"
  %include "ext/x86/x86inc.asm"
  
+diff --git a/src/x86/lf_mask.asm b/src/x86/lf_mask.asm
+index 7463a75..41b9b50 100644
+--- a/src/x86/lf_mask.asm
++++ b/src/x86/lf_mask.asm
+@@ -264,7 +264,7 @@ cglobal mask_edges_inter_outer, 4, 11, 4, a, l, by4, bx4, w4, h4, masks, \
+     pmovmskb           ad, m1 ; index 0
+     pmovmskb        tmp1d, m0 ; index 1
+ %if mmsize == 32
+-    vzeroupper
++    ;vzeroupper
+ %endif
+     and                ad, maskd
+     and             tmp1d, maskd ; clear oob bits in the masks
 diff --git a/src/x86/mc16_avx2.asm b/src/x86/mc16_avx2.asm
 index 98ca154..4680d1f 100644
 --- a/src/x86/mc16_avx2.asm
@@ -658,10 +672,10 @@ index f93cdc0..8066a8a 100644
  %include "ext/x86/x86inc.asm"
  
 diff --git a/src/x86/msac.asm b/src/x86/msac.asm
-index 4156efe..a305500 100644
+index afc9019..4582e44 100644
 --- a/src/x86/msac.asm
 +++ b/src/x86/msac.asm
-@@ -666,6 +666,6 @@ cglobal msac_decode_symbol_adapt16, 3, 6, 6
+@@ -670,6 +670,6 @@ cglobal msac_decode_symbol_adapt16, 3, 6, 6
  %if WIN64
      mov           rsp, r5
  %endif
@@ -670,5 +684,5 @@ index 4156efe..a305500 100644
      jmp m(msac_decode_symbol_adapt4, _sse2).renorm2
  %endif
 -- 
-2.56.0
+2.56.1
 

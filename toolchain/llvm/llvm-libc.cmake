@@ -27,7 +27,7 @@ ExternalProject_Add(llvm-libc
         -DLIBC_NAMESPACE=__llvm_libc
         -DLIBC_CC_SUPPORTS_NOSTDLIBPP=OFF
         -DLIBC_CC_SUPPORTS_PATTERN_INIT=OFF
-        -DLIBC_CONF_STRCMP_IMPL=clang_vector
+        -DLIBC_CONF_STRCMP_IMPL=element
         -DLIBC_CONF_STRING_LENGTH_IMPL=arch_vector
         -DLIBC_CONF_FIND_FIRST_CHARACTER_IMPL=${libc_memchr_vector_type}
         -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY

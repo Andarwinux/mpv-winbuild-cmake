@@ -16,6 +16,7 @@ ExternalProject_Add(openssl
     CONFIGURE_COMMAND ${CMAKE_COMMAND} -E copy_directory <SOURCE_DIR> <BINARY_DIR>/source/${package}
     COMMAND ${EXEC} echo > <BINARY_DIR>/source/${package}/doc/build.info
     COMMAND ${EXEC} echo > <BINARY_DIR>/source/${package}/fuzz/build.info
+    COMMAND ${EXEC} sed -i [['/no-builtin/d']] <BINARY_DIR>/source/${package}/Configurations/10-main.conf
     COMMAND ${CMAKE_COMMAND} -E make_directory <BINARY_DIR>/apps/include
     COMMAND ${EXEC} ${GIT_EXECUTABLE} -C <BINARY_DIR>/source/${package} am --3way ${CMAKE_CURRENT_SOURCE_DIR}/openssl-*.patch
     COMMAND ${EXEC} <BINARY_DIR>/source/${package}/Configure

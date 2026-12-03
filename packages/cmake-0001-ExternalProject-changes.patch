@@ -1,4 +1,4 @@
-From 5bab408dcb0269606614581c32a10022f1dd001d Mon Sep 17 00:00:00 2001
+From 0936135bf4508926702c2f48e1ba5f8d4fae58b9 Mon Sep 17 00:00:00 2001
 From: _ <>
 Date: Sat, 30 Aug 2025 00:00:00 +0000
 Subject: [PATCH] ExternalProject: custom
@@ -10,10 +10,10 @@ Subject: [PATCH] ExternalProject: custom
  3 files changed, 44 insertions(+), 3 deletions(-)
 
 diff --git a/Modules/ExternalProject.cmake b/Modules/ExternalProject.cmake
-index d411e16245..2de67639ed 100644
+index 40c634fe9..70625d971 100644
 --- a/Modules/ExternalProject.cmake
 +++ b/Modules/ExternalProject.cmake
-@@ -3209,9 +3209,9 @@ function(ExternalProject_Add name)
+@@ -3233,9 +3233,9 @@ function(ExternalProject_Add name)
    cmake_policy(GET CMP0135 _EP_CMP0135
      PARENT_SCOPE # undocumented, do not use outside of CMake
    )
@@ -27,10 +27,10 @@ index d411e16245..2de67639ed 100644
    _ep_get_configuration_subdir_genex(cfgdir)
  
 diff --git a/Modules/ExternalProject/gitclone.cmake.in b/Modules/ExternalProject/gitclone.cmake.in
-index 19a7eb447b..89527a10c9 100644
+index 8aa405aa0..06d5a2b1c 100644
 --- a/Modules/ExternalProject/gitclone.cmake.in
 +++ b/Modules/ExternalProject/gitclone.cmake.in
-@@ -66,6 +66,32 @@ if(error_code)
+@@ -188,6 +188,32 @@ if(error_code)
    message(FATAL_ERROR "Failed to checkout tag: '@git_tag@'")
  endif()
  
@@ -64,10 +64,10 @@ index 19a7eb447b..89527a10c9 100644
  if(init_submodules)
    execute_process(
 diff --git a/Modules/ExternalProject/shared_internal_commands.cmake b/Modules/ExternalProject/shared_internal_commands.cmake
-index d74d2dc78a..e379786354 100644
+index 550bb8727..612cafe68 100644
 --- a/Modules/ExternalProject/shared_internal_commands.cmake
 +++ b/Modules/ExternalProject/shared_internal_commands.cmake
-@@ -392,6 +392,9 @@ function(_ep_write_gitclone_script
+@@ -406,6 +406,9 @@ function(_ep_write_gitclone_script
    git_submodules
    git_shallow
    git_progress
@@ -77,7 +77,7 @@ index d74d2dc78a..e379786354 100644
    git_config
    src_name
    work_dir
-@@ -432,6 +435,9 @@ function(_ep_write_gitclone_script
+@@ -454,6 +457,9 @@ function(_ep_write_gitclone_script
    if(git_progress)
      list(APPEND git_clone_options --progress)
    endif()
@@ -87,7 +87,7 @@ index d74d2dc78a..e379786354 100644
    foreach(config IN LISTS git_config)
      list(APPEND git_clone_options --config \"${config}\")
    endforeach()
-@@ -966,6 +972,9 @@ function(_ep_add_download_command name)
+@@ -1006,6 +1012,9 @@ function(_ep_add_download_command name)
      set(git_shallow  "${_EP_GIT_SHALLOW}")
      set(git_progress "${_EP_GIT_PROGRESS}")
      set(git_config   "${_EP_GIT_CONFIG}")
@@ -97,7 +97,7 @@ index d74d2dc78a..e379786354 100644
  
      # If git supports it, make checkouts quiet when checking out a git hash.
      # This avoids the very noisy detached head message.
-@@ -1018,6 +1027,9 @@ CMP0097=${_EP_CMP0097}
+@@ -1058,6 +1067,9 @@ CMP0097=${_EP_CMP0097}
        "${git_submodules}"
        "${git_shallow}"
        "${git_progress}"
@@ -107,7 +107,7 @@ index d74d2dc78a..e379786354 100644
        "${git_config}"
        ${src_name}
        ${work_dir}
-@@ -1893,6 +1905,9 @@ macro(_ep_get_add_keywords out_var)
+@@ -1941,6 +1953,9 @@ macro(_ep_get_add_keywords out_var)
      GIT_SHALLOW
      GIT_PROGRESS
      GIT_CONFIG
@@ -118,5 +118,5 @@ index d74d2dc78a..e379786354 100644
      #
      SVN_REPOSITORY
 -- 
-2.55.0
+2.56.1
 

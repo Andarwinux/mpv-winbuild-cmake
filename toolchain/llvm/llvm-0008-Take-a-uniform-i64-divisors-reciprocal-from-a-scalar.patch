@@ -85,18 +85,18 @@ index 58e9798a5c..32972c3dc9 100644
    };
  
 +  static const CostKindTblEntry AVX512DQUniformVarDivCostTable[] = {
-+    { ISD::UDIV, MVT::v2i64,  {   9 } }, // cvt+divsd sequence
-+    { ISD::SDIV, MVT::v2i64,  {   9 } },
-+    { ISD::UREM, MVT::v2i64,  {   9 } },
-+    { ISD::SREM, MVT::v2i64,  {   9 } },
-+    { ISD::UDIV, MVT::v4i64,  {   9 } },
-+    { ISD::SDIV, MVT::v4i64,  {   9 } },
-+    { ISD::UREM, MVT::v4i64,  {   9 } },
-+    { ISD::SREM, MVT::v4i64,  {   9 } },
-+    { ISD::UDIV, MVT::v8i64,  {  13 } },
-+    { ISD::SDIV, MVT::v8i64,  {  17 } },
-+    { ISD::UREM, MVT::v8i64,  {  13 } },
-+    { ISD::SREM, MVT::v8i64,  {  17 } },
++    { ISD::UDIV, MVT::v2i64,  {   8 } }, // cvt+divsd sequence
++    { ISD::SDIV, MVT::v2i64,  {   8 } },
++    { ISD::UREM, MVT::v2i64,  {   8 } },
++    { ISD::SREM, MVT::v2i64,  {   8 } },
++    { ISD::UDIV, MVT::v4i64,  {   8 } },
++    { ISD::SDIV, MVT::v4i64,  {   8 } },
++    { ISD::UREM, MVT::v4i64,  {   8 } },
++    { ISD::SREM, MVT::v4i64,  {   8 } },
++    { ISD::UDIV, MVT::v8i64,  {   8 } },
++    { ISD::SDIV, MVT::v8i64,  {   8 } },
++    { ISD::UREM, MVT::v8i64,  {   8 } },
++    { ISD::SREM, MVT::v8i64,  {   8 } },
 +  };
 +
    static const CostKindTblEntry AVX512DQVarDivCostTable[] = {

@@ -1,4 +1,4 @@
-From cafb24fe70992065d0c28fc27a003e21d7843ccb Mon Sep 17 00:00:00 2001
+From 0afda61994e8458de93cb549401ceb601f85bf51 Mon Sep 17 00:00:00 2001
 From: _ <>
 Date: Sun, 8 Nov 2026 00:00:00 +0000
 Subject: [PATCH] add static dispatch
@@ -10,7 +10,8 @@ Subject: [PATCH] add static dispatch
  aom_ports/aarch64_cpudetect.c       | 15 ++++++++++++++-
  aom_ports/x86.h                     |  6 +++++-
  av1/encoder/x86/error_intrin_avx2.c |  1 -
- 6 files changed, 21 insertions(+), 14 deletions(-)
+ cmake/rtcd.pl                       |  6 +++---
+ 7 files changed, 24 insertions(+), 17 deletions(-)
 
 diff --git a/aom/src/aom_encoder.c b/aom/src/aom_encoder.c
 index 6ad6582..ec05c28 100644
@@ -160,6 +161,31 @@ index bad5171..da8be76 100644
    return sse;
  }
  
+diff --git a/cmake/rtcd.pl b/cmake/rtcd.pl
+index e573ef2..20f8120 100755
+--- a/cmake/rtcd.pl
++++ b/cmake/rtcd.pl
+@@ -238,9 +238,9 @@ sub common_top() {
+ #define ${include_guard}
+ 
+ #ifdef RTCD_C
+-#define RTCD_EXTERN
++#define RTCD_EXTERN __attribute__((always_inline))
+ #else
+-#define RTCD_EXTERN extern
++#define RTCD_EXTERN __attribute__((always_inline)) extern
+ #endif
+ 
+ EOF
+@@ -256,7 +256,7 @@ EOF
+ declare_function_pointers("c", @ALL_ARCHS);
+ 
+ print <<EOF;
+-void $opts{sym}(void);
++__attribute__((always_inline)) void $opts{sym}(void);
+ 
+ EOF
+ }
 -- 
 2.56.1
 

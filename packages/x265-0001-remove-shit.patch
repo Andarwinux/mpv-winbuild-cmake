@@ -1,22 +1,23 @@
-From 4bfb1d876d79846dae26d8086bfae109d9f6ddff Mon Sep 17 00:00:00 2001
+From 9fcb18a49a54b00c2ff6101aef1f26f02b9fe615 Mon Sep 17 00:00:00 2001
 From: _ <>
 Date: Sun, 10 May 2026 00:00:00 +0000
 Subject: [PATCH] remove shit
 
 ---
  source/common/aarch64/asm-primitives.cpp | 60 +++++++++++++++----
- source/common/cpu.cpp                    | 26 ++++++++-
+ source/common/cpu.cpp                    | 24 +++++++-
  source/common/cpu.h                      |  8 +--
+ source/common/primitives.h               |  4 +-
  source/common/vec/vec-primitives.cpp     |  8 +--
  source/common/x86/asm-primitives.cpp     | 74 ++++++++++++++----------
  source/common/x86/x86inc.asm             | 13 +++--
- 6 files changed, 131 insertions(+), 58 deletions(-)
+ 7 files changed, 132 insertions(+), 59 deletions(-)
 
 diff --git a/source/common/aarch64/asm-primitives.cpp b/source/common/aarch64/asm-primitives.cpp
-index 142d208..fc7de7e 100644
+index 36323a0..d19273f 100644
 --- a/source/common/aarch64/asm-primitives.cpp
 +++ b/source/common/aarch64/asm-primitives.cpp
-@@ -638,30 +638,50 @@ void setupNeonDotProdPrimitives(EncoderPrimitives &)
+@@ -641,30 +641,50 @@ void setupNeonDotProdPrimitives(EncoderPrimitives &)
  
  void setupAssemblyPrimitives(EncoderPrimitives &p, int cpuMask)
  {
@@ -72,7 +73,7 @@ index 142d208..fc7de7e 100644
      {
          setupSve2BitPermPrimitives(p);
      }
-@@ -670,7 +690,7 @@ void setupAssemblyPrimitives(EncoderPrimitives &p, int cpuMask)
+@@ -673,7 +693,7 @@ void setupAssemblyPrimitives(EncoderPrimitives &p, int cpuMask)
  
  void setupIntrinsicPrimitives(EncoderPrimitives &p, int cpuMask)
  {
@@ -81,7 +82,7 @@ index 142d208..fc7de7e 100644
      {
          setupPixelPrimitives_neon(p);
          setupFilterPrimitives_neon(p);
-@@ -680,20 +700,35 @@ void setupIntrinsicPrimitives(EncoderPrimitives &p, int cpuMask)
+@@ -683,20 +703,35 @@ void setupIntrinsicPrimitives(EncoderPrimitives &p, int cpuMask)
          setupSaoPrimitives_neon(p);
      }
  #ifdef HAVE_NEON_DOTPROD
@@ -120,7 +121,7 @@ index 142d208..fc7de7e 100644
      {
          setupFilterPrimitives_sve(p);
          setupSaoPrimitives_sve(p);
-@@ -702,7 +737,12 @@ void setupIntrinsicPrimitives(EncoderPrimitives &p, int cpuMask)
+@@ -705,7 +740,12 @@ void setupIntrinsicPrimitives(EncoderPrimitives &p, int cpuMask)
      }
  #endif
  #if defined(HAVE_SVE2) && HAVE_SVE_BRIDGE
@@ -135,16 +136,16 @@ index 142d208..fc7de7e 100644
          setupPixelPrimitives_sve2(p);
          setupSaoPrimitives_sve2(p);
 diff --git a/source/common/cpu.cpp b/source/common/cpu.cpp
-index 3b91689..49fec82 100644
+index 3b91689..e6e6520 100644
 --- a/source/common/cpu.cpp
 +++ b/source/common/cpu.cpp
-@@ -152,10 +152,17 @@ bool detect512()
+@@ -152,6 +152,13 @@ bool detect512()
  
  uint32_t cpu_detect(bool benableavx512)
  {
 +
 +    uint32_t cpu = X265_CPU_MMX|X265_CPU_MMX2|X265_CPU_SSE|X265_CPU_SSE2|X265_CPU_SSE3|X265_CPU_SSSE3|X265_CPU_SSE2_IS_FAST|X265_CPU_SSE4|X265_CPU_SSE42|X265_CPU_AVX|X265_CPU_AVX2|X265_CPU_FMA3|X265_CPU_BMI1|X265_CPU_LZCNT|X265_CPU_BMI2;
-+    #if defined(__AVX512F__) && defined(__AVX512VL__) && defined(__AVX512DQ__) && defined(__AVX512BW__) && defined(__AVX512CD__)
++    #if defined(__AVX512BW__)
 +        cpu |= X265_CPU_AVX512;
 +    #endif
 +    return cpu;
@@ -152,11 +153,6 @@ index 3b91689..49fec82 100644
      (void)benableavx512;
      uint32_t flags = 0;
  
--#ifdef ENABLE_ASSEMBLY
-+#ifdef ENABLE_ASSEMBLY && 0
-     flags = x86_cpu_detect(benableavx512);
-     if (flags & X265_CPU_AVX512)
-         enable512 = true;
 @@ -188,7 +195,22 @@ uint32_t cpu_detect(bool benableavx512)
      uint32_t flags = 0;
  
@@ -206,6 +202,21 @@ index ec62eb3..c39c719 100644
  #endif
  
  unsigned long x265_getauxval(unsigned long);
+diff --git a/source/common/primitives.h b/source/common/primitives.h
+index b5fa3e3..bda6f5b 100644
+--- a/source/common/primitives.h
++++ b/source/common/primitives.h
+@@ -473,8 +473,8 @@ inline int partitionFromLog2Size(int log2Size)
+ }
+ 
+ void setupCPrimitives(EncoderPrimitives &p);
+-void setupIntrinsicPrimitives(EncoderPrimitives &p, int cpuMask);
+-void setupAssemblyPrimitives(EncoderPrimitives &p, int cpuMask);
++__attribute__((always_inline)) void setupIntrinsicPrimitives(EncoderPrimitives &p, int cpuMask);
++__attribute__((always_inline)) void setupAssemblyPrimitives(EncoderPrimitives &p, int cpuMask);
+ void setupAliasPrimitives(EncoderPrimitives &p);
+ #if HAVE_ALTIVEC
+ void setupPixelPrimitives_altivec(EncoderPrimitives &p);
 diff --git a/source/common/vec/vec-primitives.cpp b/source/common/vec/vec-primitives.cpp
 index c1d951c..9bc83d6 100644
 --- a/source/common/vec/vec-primitives.cpp
@@ -241,7 +252,7 @@ index c1d951c..9bc83d6 100644
  #endif
      (void)p;
 diff --git a/source/common/x86/asm-primitives.cpp b/source/common/x86/asm-primitives.cpp
-index ba5a786..ee51197 100644
+index ba5a786..311fd68 100644
 --- a/source/common/x86/asm-primitives.cpp
 +++ b/source/common/x86/asm-primitives.cpp
 @@ -912,7 +912,7 @@ void setupAssemblyPrimitives(EncoderPrimitives &p, int cpuMask) // Main10
@@ -341,7 +352,7 @@ index ba5a786..ee51197 100644
          }
      }
 -    if (cpuMask & X265_CPU_AVX512)
-+    #if defined(__AVX512F__) && defined(__AVX512VL__) && defined(__AVX512DQ__) && defined(__AVX512BW__) && defined(__AVX512CD__)
++    #if defined(__AVX512BW__)
 +        constexpr bool avx512 = true;
 +    #else
 +        constexpr bool avx512 = false;
@@ -469,7 +480,7 @@ index ba5a786..ee51197 100644
  
      }
 -    if (cpuMask & X265_CPU_AVX512)
-+    #if defined(__AVX512F__) && defined(__AVX512VL__) && defined(__AVX512DQ__) && defined(__AVX512BW__) && defined(__AVX512CD__)
++    #if defined(__AVX512BW__)
 +        constexpr bool avx512 = true;
 +    #else
 +        constexpr bool avx512 = false;

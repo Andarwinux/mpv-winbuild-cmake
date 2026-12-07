@@ -1,0 +1,24 @@
+From 8db6ebf52b51c9ddc0892b5fb7fd20c3fca91ebb Mon Sep 17 00:00:00 2001
+From: _ <>
+Date: Mon, 7 Dec 2026 00:00:00 +0000
+Subject: [PATCH] use tsc without cpuid check
+
+---
+ osdep/timer-win32.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/osdep/timer-win32.c b/osdep/timer-win32.c
+index de327cc..5b6f340 100644
+--- a/osdep/timer-win32.c
++++ b/osdep/timer-win32.c
+@@ -161,6 +161,7 @@ void mp_raw_time_init(void)
+ 
+ static inline bool cpu_tsc_invariant(void)
+ {
++    return true;
+     int cpu_info[4] = {0};
+     __cpuid(cpu_info, 0x80000000);
+ 
+-- 
+2.56.1
+

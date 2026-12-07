@@ -6,10 +6,10 @@ ExternalProject_Add(libsamplerate
     UPDATE_COMMAND ""
     CONFIGURE_ENVIRONMENT_MODIFICATION
         _IS_CONFIGURE=set:1
-    CONFIGURE_COMMAND ${EXEC} ${CMAKE_COMMAND} -H<SOURCE_DIR> -B<BINARY_DIR>
+    CONFIGURE_COMMAND ${EXEC} sed -i [['/define HAVE_SSE2_INTRINSICS/d']] <SOURCE_DIR>/src/common.h
+    COMMAND ${EXEC} ${CMAKE_COMMAND} -H<SOURCE_DIR> -B<BINARY_DIR>
         ${cmake_conf_args}
         -DLIBSAMPLERATE_EXAMPLES=OFF
-        "-DCMAKE_C_FLAGS='-U__x86_64__ -D__i386__'"
     BUILD_ENVIRONMENT_MODIFICATION
         _PACKAGE_NAME=set:${package}
         _BINARY_DIR=set:<BINARY_DIR>

@@ -1,10 +1,10 @@
-From 36ef299176fd8614216986a6a482859634b27149 Mon Sep 17 00:00:00 2001
+From b547c677034a7f2d48973927df5203d9d233fb57 Mon Sep 17 00:00:00 2001
 From: _ <>
 Date: Wed, 14 Jan 2026 00:00:00 +0000
 Subject: [PATCH] add DCE support
 
 ---
- src/arm/cpu.c            |  8 ++++----
+ src/arm/cpu.c            |  1 +
  src/cpu.h                |  1 +
  src/ext/x86/x86inc.asm   | 19 +++++++++++++++----
  src/x86/cpu.c            |  1 +
@@ -22,36 +22,20 @@ Subject: [PATCH] add DCE support
  src/x86/mc_avx512.asm    | 40 +++++++++++++++++++++-------------------
  src/x86/mc_sse.asm       |  2 ++
  src/x86/msac.asm         |  2 +-
- 18 files changed, 88 insertions(+), 51 deletions(-)
+ 18 files changed, 85 insertions(+), 47 deletions(-)
 
 diff --git a/src/arm/cpu.c b/src/arm/cpu.c
-index c895049..7dce9f8 100644
+index c895049..57dbace 100644
 --- a/src/arm/cpu.c
 +++ b/src/arm/cpu.c
-@@ -136,19 +136,19 @@ COLD unsigned dav1d_get_cpu_flags_arm(void) {
+@@ -135,6 +135,7 @@ COLD unsigned dav1d_get_cpu_flags_arm(void) {
+ #include <windows.h>
  
  COLD unsigned dav1d_get_cpu_flags_arm(void) {
++    return dav1d_get_default_cpu_flags();
      unsigned flags = dav1d_get_default_cpu_flags();
--#ifdef PF_ARM_V82_DP_INSTRUCTIONS_AVAILABLE
-+#if defined(PF_ARM_V82_DP_INSTRUCTIONS_AVAILABLE) && !defined(__ARM_FEATURE_DOTPROD)
+ #ifdef PF_ARM_V82_DP_INSTRUCTIONS_AVAILABLE
      if (IsProcessorFeaturePresent(PF_ARM_V82_DP_INSTRUCTIONS_AVAILABLE))
-         flags |= DAV1D_ARM_CPU_FLAG_DOTPROD;
- #endif
--#ifdef PF_ARM_SVE_INSTRUCTIONS_AVAILABLE
-+#if defined(PF_ARM_SVE_INSTRUCTIONS_AVAILABLE) && !defined(__ARM_FEATURE_SVE)
-     if (IsProcessorFeaturePresent(PF_ARM_SVE_INSTRUCTIONS_AVAILABLE))
-         flags |= DAV1D_ARM_CPU_FLAG_SVE;
- #endif
--#ifdef PF_ARM_SVE2_INSTRUCTIONS_AVAILABLE
-+#if defined(PF_ARM_SVE2_INSTRUCTIONS_AVAILABLE) && !defined(__ARM_FEATURE_SVE2)
-     if (IsProcessorFeaturePresent(PF_ARM_SVE2_INSTRUCTIONS_AVAILABLE))
-         flags |= DAV1D_ARM_CPU_FLAG_SVE2;
- #endif
--#ifdef PF_ARM_V82_I8MM_INSTRUCTIONS_AVAILABLE
-+#if defined(PF_ARM_V82_I8MM_INSTRUCTIONS_AVAILABLE) && !defined(__ARM_FEATURE_MATMUL_INT8)
-     if (IsProcessorFeaturePresent(PF_ARM_V82_I8MM_INSTRUCTIONS_AVAILABLE))
-         flags |= DAV1D_ARM_CPU_FLAG_I8MM;
- #endif
 diff --git a/src/cpu.h b/src/cpu.h
 index 5d712bb..5d29da6 100644
 --- a/src/cpu.h
@@ -288,7 +272,7 @@ index 7463a75..41b9b50 100644
      and                ad, maskd
      and             tmp1d, maskd ; clear oob bits in the masks
 diff --git a/src/x86/mc16_avx2.asm b/src/x86/mc16_avx2.asm
-index 98ca154..4680d1f 100644
+index 45e6739..47759f3 100644
 --- a/src/x86/mc16_avx2.asm
 +++ b/src/x86/mc16_avx2.asm
 @@ -23,6 +23,8 @@
@@ -301,7 +285,7 @@ index 98ca154..4680d1f 100644
  %include "ext/x86/x86inc.asm"
  
 diff --git a/src/x86/mc16_avx512.asm b/src/x86/mc16_avx512.asm
-index 3e352c5..ae68db0 100644
+index 4beaede..71a20d7 100644
 --- a/src/x86/mc16_avx512.asm
 +++ b/src/x86/mc16_avx512.asm
 @@ -23,6 +23,8 @@
@@ -322,7 +306,7 @@ index 3e352c5..ae68db0 100644
      RET
  .v_w16:
      movu                ym0, [srcq+ssq*0]
-@@ -1137,7 +1139,7 @@ cglobal prep_bilin_16bpc, 3, 7, 16, tmp, src, stride, w, h, mxy, stride3
+@@ -1139,7 +1141,7 @@ cglobal prep_bilin_16bpc, 3, 7, 16, tmp, src, stride, w, h, mxy, stride3
      add                tmpq, 32
      sub                  hd, 4
      jg .v_w4_loop
@@ -331,7 +315,7 @@ index 3e352c5..ae68db0 100644
      RET
  .v_w8:
      movu                xm0, [srcq+strideq*0]
-@@ -1728,7 +1730,7 @@ cglobal put_6tap_16bpc, 4, 9, 0, dst, ds, src, ss, w, h, mx, my
+@@ -1730,7 +1732,7 @@ cglobal put_6tap_16bpc, 4, 9, 0, dst, ds, src, ss, w, h, mx, my
      lea                dstq, [dstq+dsq*2]
      sub                  hd, 2
      jg .v_w4_loop
@@ -340,7 +324,7 @@ index 3e352c5..ae68db0 100644
      RET
  .v_w8:
      vbroadcasti32x4      m0, [srcq+ssq*0]
-@@ -1864,7 +1866,7 @@ cglobal put_6tap_16bpc, 4, 9, 0, dst, ds, src, ss, w, h, mx, my
+@@ -1866,7 +1868,7 @@ cglobal put_6tap_16bpc, 4, 9, 0, dst, ds, src, ss, w, h, mx, my
      movzx                hd, wb
      sub                  wd, 1<<8
      jg .v_w32_loop0
@@ -349,7 +333,7 @@ index 3e352c5..ae68db0 100644
      RET
  .hv:
      cmp                  wd, 4
-@@ -2071,7 +2073,7 @@ cglobal put_6tap_16bpc, 4, 9, 0, dst, ds, src, ss, w, h, mx, my
+@@ -2073,7 +2075,7 @@ cglobal put_6tap_16bpc, 4, 9, 0, dst, ds, src, ss, w, h, mx, my
      lea                dstq, [dstq+dsq*2]
      sub                  hd, 2
      jg .hv_w8_loop
@@ -358,7 +342,7 @@ index 3e352c5..ae68db0 100644
      RET
  .hv_w16:
      vbroadcasti32x4     m20, [spel_h_shufA]
-@@ -2169,7 +2171,7 @@ cglobal put_6tap_16bpc, 4, 9, 0, dst, ds, src, ss, w, h, mx, my
+@@ -2171,7 +2173,7 @@ cglobal put_6tap_16bpc, 4, 9, 0, dst, ds, src, ss, w, h, mx, my
      lea                dstq, [dstq+dsq*2]
      sub                  hd, 2
      jg .hv_w16_loop
@@ -367,7 +351,7 @@ index 3e352c5..ae68db0 100644
      RET
  .hv_w32:
      WIN64_SPILL_XMM      28
-@@ -2450,7 +2452,7 @@ cglobal put_8tap_16bpc, 4, 9, 0, dst, ds, src, ss, w, h, mx, my
+@@ -2452,7 +2454,7 @@ cglobal put_8tap_16bpc, 4, 9, 0, dst, ds, src, ss, w, h, mx, my
      lea                dstq, [dstq+dsq*2]
      sub                  hd, 2
      jg .v_w4_loop
@@ -376,7 +360,7 @@ index 3e352c5..ae68db0 100644
      RET
  .v_w8:
      vbroadcasti32x4      m2, [srcq+ssq*2]
-@@ -2918,7 +2920,7 @@ cglobal put_8tap_16bpc, 4, 9, 0, dst, ds, src, ss, w, h, mx, my
+@@ -2920,7 +2922,7 @@ cglobal put_8tap_16bpc, 4, 9, 0, dst, ds, src, ss, w, h, mx, my
      lea                dstq, [dstq+dsq*2]
      sub                  hd, 2
      jg .hv_w4_loop
@@ -385,7 +369,7 @@ index 3e352c5..ae68db0 100644
      RET
  .hv_w8:
      shr                 mxd, 16
-@@ -3036,7 +3038,7 @@ cglobal put_8tap_16bpc, 4, 9, 0, dst, ds, src, ss, w, h, mx, my
+@@ -3038,7 +3040,7 @@ cglobal put_8tap_16bpc, 4, 9, 0, dst, ds, src, ss, w, h, mx, my
      lea                dstq, [dstq+dsq*2]
      sub                  hd, 2
      jg .hv_w8_loop
@@ -394,7 +378,7 @@ index 3e352c5..ae68db0 100644
      RET
  .hv_w16:
      WIN64_SPILL_XMM 26
-@@ -3522,7 +3524,7 @@ cglobal prep_6tap_16bpc, 3, 8, 0, tmp, src, ss, w, h, mx, my
+@@ -3524,7 +3526,7 @@ cglobal prep_6tap_16bpc, 3, 8, 0, tmp, src, ss, w, h, mx, my
  %if WIN64
      pop                  r8
  %endif
@@ -403,7 +387,7 @@ index 3e352c5..ae68db0 100644
      RET
  .hv_w4:
      movzx               mxd, mxb
-@@ -3663,7 +3665,7 @@ cglobal prep_6tap_16bpc, 3, 8, 0, tmp, src, ss, w, h, mx, my
+@@ -3665,7 +3667,7 @@ cglobal prep_6tap_16bpc, 3, 8, 0, tmp, src, ss, w, h, mx, my
      add                tmpq, 64
      sub                  hd, 4
      jg .hv_w8_loop
@@ -412,7 +396,7 @@ index 3e352c5..ae68db0 100644
      RET
  .hv:
      vpbroadcastd        m11, [pd_128]
-@@ -3785,7 +3787,7 @@ cglobal prep_6tap_16bpc, 3, 8, 0, tmp, src, ss, w, h, mx, my
+@@ -3787,7 +3789,7 @@ cglobal prep_6tap_16bpc, 3, 8, 0, tmp, src, ss, w, h, mx, my
      add                tmpq, 64
      sub                  hd, 2
      jg .hv_w16_loop
@@ -421,7 +405,7 @@ index 3e352c5..ae68db0 100644
      RET
  .hv_w32:
      WIN64_SPILL_XMM      29
-@@ -4438,7 +4440,7 @@ cglobal prep_8tap_16bpc, 3, 8, 0, tmp, src, stride, w, h, mx, my
+@@ -4440,7 +4442,7 @@ cglobal prep_8tap_16bpc, 3, 8, 0, tmp, src, stride, w, h, mx, my
      add                tmpq, 32
      sub                  hd, 4
      jg .hv_w4_loop
@@ -430,7 +414,7 @@ index 3e352c5..ae68db0 100644
      RET
  .hv_w8:
      shr                 mxd, 16
-@@ -5281,7 +5283,7 @@ cglobal w_mask_420_16bpc, 4, 8, 16, dst, stride, tmp1, tmp2, w, h, mask, stride3
+@@ -5283,7 +5285,7 @@ cglobal w_mask_420_16bpc, 4, 8, 16, dst, stride, tmp1, tmp2, w, h, mask, stride3
      mova       [maskq+32*1], ym17
      sub                  hd, 2
      jg .w128_loop
@@ -439,7 +423,7 @@ index 3e352c5..ae68db0 100644
      RET
  ALIGN function_align
  .main:
-@@ -5677,7 +5679,7 @@ cglobal blend_16bpc, 3, 7, 7, dst, ds, tmp, w, h, mask
+@@ -5679,7 +5681,7 @@ cglobal blend_16bpc, 3, 7, 7, dst, ds, tmp, w, h, mask
      lea                dstq, [dstq+dsq*4]
      sub                  hd, 4
      jg .w4

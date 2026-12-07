@@ -1,0 +1,76 @@
+From 37d215a62da95466439fdbb85b40c10d7a80c4ce Mon Sep 17 00:00:00 2001
+From: _ <>
+Date: Mon, 7 Dec 2026 00:00:00 +0000
+Subject: [PATCH] remove runtime dispatch
+
+---
+ lib/jxl/enc_fast_lossless.cc | 24 ++++++------------------
+ 1 file changed, 6 insertions(+), 18 deletions(-)
+
+diff --git a/lib/jxl/enc_fast_lossless.cc b/lib/jxl/enc_fast_lossless.cc
+index 269fa3a..5206cc4 100644
+--- a/lib/jxl/enc_fast_lossless.cc
++++ b/lib/jxl/enc_fast_lossless.cc
+@@ -950,9 +950,9 @@ size_t JxlFastLosslessWriteOutput(JxlFastLosslessFrameState* frame,
+                                          unsigned char*, uint64_t&) = nullptr;
+ 
+ #if FJXL_ENABLE_AVX512
+-  if (HasCpuFeature(CpuFeature::kVBMI2)) {
++  #if defined(__AVX512VBMI2__)
+     append_bytes_with_bit_offset = AppendBytesWithBitOffset;
+-  }
++  #endif
+ #endif
+ 
+   while (true) {
+@@ -4368,20 +4368,14 @@ JxlFastLosslessFrameState* JxlFastLosslessPrepareFrame(
+     size_t nb_chans, size_t bitdepth, bool big_endian, int effort,
+     int oneshot) {
+ #if FJXL_ENABLE_AVX512
+-  if (HasCpuFeature(CpuFeature::kAVX512CD) &&
+-      HasCpuFeature(CpuFeature::kVBMI) &&
+-      HasCpuFeature(CpuFeature::kAVX512BW) &&
+-      HasCpuFeature(CpuFeature::kAVX512F) &&
+-      HasCpuFeature(CpuFeature::kAVX512VL)) {
++  #if defined(__AVX512VBMI2__)
+     return AVX512::JxlFastLosslessPrepareImpl(
+         input, width, height, nb_chans, bitdepth, big_endian, effort, oneshot);
+-  }
++  #endif
+ #endif
+ #if FJXL_ENABLE_AVX2
+-  if (HasCpuFeature(CpuFeature::kAVX2)) {
+     return AVX2::JxlFastLosslessPrepareImpl(
+         input, width, height, nb_chans, bitdepth, big_endian, effort, oneshot);
+-  }
+ #endif
+ 
+   return default_implementation::JxlFastLosslessPrepareImpl(
+@@ -4404,22 +4398,16 @@ bool JxlFastLosslessProcessFrame(
+   }
+ 
+ #if FJXL_ENABLE_AVX512
+-  if (HasCpuFeature(CpuFeature::kAVX512CD) &&
+-      HasCpuFeature(CpuFeature::kVBMI) &&
+-      HasCpuFeature(CpuFeature::kAVX512BW) &&
+-      HasCpuFeature(CpuFeature::kAVX512F) &&
+-      HasCpuFeature(CpuFeature::kAVX512VL)) {
++  #if defined(__AVX512VBMI2__)
+     JXL_RETURN_IF_ERROR(AVX512::JxlFastLosslessProcessFrameImpl(
+         frame_state, is_last, runner_opaque, runner, output_processor));
+     return true;
+-  }
++  #endif
+ #endif
+ #if FJXL_ENABLE_AVX2
+-  if (HasCpuFeature(CpuFeature::kAVX2)) {
+     JXL_RETURN_IF_ERROR(AVX2::JxlFastLosslessProcessFrameImpl(
+         frame_state, is_last, runner_opaque, runner, output_processor));
+     return true;
+-  }
+ #endif
+ 
+   JXL_RETURN_IF_ERROR(default_implementation::JxlFastLosslessProcessFrameImpl(
+-- 
+2.56.1
+

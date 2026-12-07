@@ -14,6 +14,7 @@ ExternalProject_Add(libjxl
     GIT_SUBMODULES ""
     GIT_CONFIG "submodule.recurse=false"
     UPDATE_COMMAND ""
+    PATCH_COMMAND ${EXEC} ${GIT_EXECUTABLE} am --3way ${CMAKE_CURRENT_SOURCE_DIR}/libjxl-*.patch
     CONFIGURE_ENVIRONMENT_MODIFICATION
         _IS_CONFIGURE=set:1
     CONFIGURE_COMMAND ""
@@ -52,7 +53,7 @@ ExternalProject_Add(libjxl
         _LTO_FULL=set:${use_fulllto}
     BUILD_COMMAND ${EXEC} "CCC_OVERRIDE_OPTIONS='x-fno-builtin-fwrite x-fno-builtin-fread'" ninja -C <BINARY_DIR> libjxl.a libjxl_cms.a libjxl_threads.a
     INSTALL_COMMAND ${EXEC} ${CMAKE_COMMAND} --install <BINARY_DIR>
-    LOG_DOWNLOAD 1 LOG_UPDATE 1 LOG_CONFIGURE 1 LOG_BUILD 1 LOG_INSTALL 1
+    LOG_DOWNLOAD 1 LOG_UPDATE 1 LOG_PATCH 1 LOG_CONFIGURE 1 LOG_BUILD 1 LOG_INSTALL 1
 )
 
 force_rebuild_git(libjxl)

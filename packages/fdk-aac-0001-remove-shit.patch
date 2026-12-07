@@ -1,0 +1,52 @@
+From 3c8999519000745676de33f2de0f3b725c929e06 Mon Sep 17 00:00:00 2001
+From: _ <>
+Date: Mon, 7 Dec 2026 00:00:00 +0000
+Subject: [PATCH] remove shit
+
+---
+ xhe-aac/iisxHEAACEncLib/src/iisxHEAACEncLib.c | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/xhe-aac/iisxHEAACEncLib/src/iisxHEAACEncLib.c b/xhe-aac/iisxHEAACEncLib/src/iisxHEAACEncLib.c
+index 3c90cf2..1de84a6 100644
+--- a/xhe-aac/iisxHEAACEncLib/src/iisxHEAACEncLib.c
++++ b/xhe-aac/iisxHEAACEncLib/src/iisxHEAACEncLib.c
+@@ -897,7 +897,7 @@ static XHEAACENCLIB_RETURN openCoreCoders(XHEAACENCLIB_INSTANCE_HANDLE hInstance
+     }
+   }
+ 
+-  if (!isError(retValue)) {
++  if (!isError(retValue) && 0) {
+     IIS_FPUControl_Create(&hInstance->hFpuCtrl);
+   }
+ 
+@@ -2218,7 +2218,7 @@ XHEAACENCLIB_RETURN XHEAACENCLIB_API IIS_xHEAACEncLib_Encode(
+     hInstance->auInfo.nAccessUnits = 0;
+   }
+ 
+-  if (!isError(retValue)) {
++  if (!isError(retValue) && 0) {
+     IIS_FPUcontrol_SetDenormal_FTZ_AZ(hInstance->hFpuCtrl);
+   }
+ 
+@@ -2634,7 +2634,7 @@ XHEAACENCLIB_RETURN XHEAACENCLIB_API IIS_xHEAACEncLib_Encode(
+     }
+   }
+ 
+-  if (!isError(retValue)) {
++  if (!isError(retValue) && 0) {
+     IIS_FPUcontrol_Restore(hInstance->hFpuCtrl);
+   }
+ 
+@@ -2728,7 +2728,7 @@ void XHEAACENCLIB_API IIS_xHEAACEncLib_Delete(
+         hInstance->hLoaswriter = NULL;
+       }
+ 
+-      if (hInstance->hFpuCtrl != NULL) {
++      if (hInstance->hFpuCtrl != NULL && 0) {
+         IIS_FPUControl_Delete(hInstance->hFpuCtrl);
+         hInstance->hFpuCtrl = NULL;
+       }
+-- 
+2.56.1
+

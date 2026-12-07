@@ -103,6 +103,7 @@ ExternalProject_Add(ffmpeg
         --enable-libdvdnav
         --enable-libdvdread
         --enable-libfdk-aac
+        --enable-libfdk-xhe-aac
         --enable-libfontconfig
         --enable-libfreetype
         --enable-libfribidi

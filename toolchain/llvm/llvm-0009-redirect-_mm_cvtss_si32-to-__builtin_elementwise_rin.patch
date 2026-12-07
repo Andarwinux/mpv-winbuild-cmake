@@ -1,0 +1,39 @@
+From 6c3b7c1463a5c1ec5799f2b1d7d0b9cccd380999 Mon Sep 17 00:00:00 2001
+From: _ <>
+Date: Mon, 7 Dec 2026 00:00:00 +0000
+Subject: [PATCH] redirect _mm_cvtss_si32 to __builtin_elementwise_rint
+
+---
+ clang/lib/Headers/emmintrin.h | 2 +-
+ clang/lib/Headers/xmmintrin.h | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/clang/lib/Headers/emmintrin.h b/clang/lib/Headers/emmintrin.h
+index eef7077f81..ed3729d4ad 100644
+--- a/clang/lib/Headers/emmintrin.h
++++ b/clang/lib/Headers/emmintrin.h
+@@ -1363,7 +1363,7 @@ _mm_cvtpd_epi32(__m128d __a) {
+ ///    conversion.
+ /// \returns A 32-bit signed integer containing the converted value.
+ static __inline__ int __DEFAULT_FN_ATTRS_CONSTEXPR _mm_cvtsd_si32(__m128d __a) {
+-  return __builtin_ia32_cvtsd2si((__v2df)__a);
++  return __builtin_elementwise_rint(__a[0]);
+ }
+ 
+ /// Converts the lower double-precision floating-point element of a
+diff --git a/clang/lib/Headers/xmmintrin.h b/clang/lib/Headers/xmmintrin.h
+index dc84cbe5e2..fbd3fa9d38 100644
+--- a/clang/lib/Headers/xmmintrin.h
++++ b/clang/lib/Headers/xmmintrin.h
+@@ -1383,7 +1383,7 @@ _mm_ucomineq_ss(__m128 __a, __m128 __b)
+ ///    used in the conversion.
+ /// \returns A 32-bit integer containing the converted value.
+ static __inline__ int __DEFAULT_FN_ATTRS_CONSTEXPR _mm_cvtss_si32(__m128 __a) {
+-  return __builtin_ia32_cvtss2si((__v4sf)__a);
++  return __builtin_elementwise_rint(__a[0]);
+ }
+ 
+ /// Converts a float value contained in the lower 32 bits of a vector of
+-- 
+2.56.1
+

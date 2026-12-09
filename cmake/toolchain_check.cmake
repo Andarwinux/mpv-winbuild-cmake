@@ -32,6 +32,7 @@ elseif(host_arch STREQUAL "aarch64" OR host_arch STREQUAL "arm64")
     endif()
 endif()
 set(mllvm_options
+    -force-widen-divrem-via-masked-intrinsic
     -enable-masked-interleaved-mem-accesses
     -enable-interleaved-mem-accesses
     -slp-vectorize-hor-store

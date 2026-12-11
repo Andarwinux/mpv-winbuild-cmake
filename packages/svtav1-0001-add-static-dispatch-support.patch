@@ -1,4 +1,4 @@
-From 3c4074a72aaeecbaa6456a581efbce89751beb7b Mon Sep 17 00:00:00 2001
+From 2ade5fadf9fc7a90e0ae9cb7f7498562b2bd5058 Mon Sep 17 00:00:00 2001
 From: _ <>
 Date: Wed, 31 Dec 2025 00:00:00 +0000
 Subject: [PATCH] add static dispatch support
@@ -19,10 +19,10 @@ Subject: [PATCH] add static dispatch support
  12 files changed, 139 insertions(+), 63 deletions(-)
 
 diff --git a/Source/Lib/ASM_AVX2/compute_sad_intrin_avx2.c b/Source/Lib/ASM_AVX2/compute_sad_intrin_avx2.c
-index 955f2a4..c79f267 100644
+index 27c0042..682e8a8 100644
 --- a/Source/Lib/ASM_AVX2/compute_sad_intrin_avx2.c
 +++ b/Source/Lib/ASM_AVX2/compute_sad_intrin_avx2.c
-@@ -3742,7 +3742,7 @@ void svt_aom_sad32x8x4d_avx2(const uint8_t* src, int src_stride, const uint8_t*
+@@ -3741,7 +3741,7 @@ void svt_aom_sad32x8x4d_avx2(const uint8_t* src, int src_stride, const uint8_t*
  
          _mm_storeu_si128((__m128i*)(res), sum);
      }
@@ -31,7 +31,7 @@ index 955f2a4..c79f267 100644
  }
  
  void svt_aom_sad32x16x4d_avx2(const uint8_t* src, int src_stride, const uint8_t* const ref[4], int ref_stride,
-@@ -3809,7 +3809,7 @@ void svt_aom_sad32x16x4d_avx2(const uint8_t* src, int src_stride, const uint8_t*
+@@ -3806,7 +3806,7 @@ void svt_aom_sad32x16x4d_avx2(const uint8_t* src, int src_stride, const uint8_t*
  
          _mm_storeu_si128((__m128i*)(res), sum);
      }
@@ -40,7 +40,7 @@ index 955f2a4..c79f267 100644
  }
  
  static INLINE void sad32x32x4d_avx2(const uint8_t* src, int src_stride, const uint8_t* const ref[4], int ref_stride,
-@@ -3876,7 +3876,7 @@ static INLINE void sad32x32x4d_avx2(const uint8_t* src, int src_stride, const ui
+@@ -3871,7 +3871,7 @@ static INLINE void sad32x32x4d_avx2(const uint8_t* src, int src_stride, const ui
  
          _mm_storeu_si128((__m128i*)(res), sum);
      }
@@ -49,7 +49,7 @@ index 955f2a4..c79f267 100644
  }
  
  void svt_aom_sad32x32x4d_avx2(const uint8_t* src, int src_stride, const uint8_t* const ref[4], int ref_stride,
-@@ -3964,7 +3964,7 @@ void svt_aom_sad64x16x4d_avx2(const uint8_t* src, int src_stride, const uint8_t*
+@@ -3955,7 +3955,7 @@ void svt_aom_sad64x16x4d_avx2(const uint8_t* src, int src_stride, const uint8_t*
  
          _mm_storeu_si128((__m128i*)(res), sum);
      }
@@ -58,7 +58,7 @@ index 955f2a4..c79f267 100644
  }
  
  SIMD_INLINE void sad64x64x4d_avx2(const uint8_t* src, int src_stride, const uint8_t* const ref[4], int ref_stride,
-@@ -4047,7 +4047,7 @@ SIMD_INLINE void sad64x64x4d_avx2(const uint8_t* src, int src_stride, const uint
+@@ -4034,7 +4034,7 @@ SIMD_INLINE void sad64x64x4d_avx2(const uint8_t* src, int src_stride, const uint
  
          _mm_storeu_si128((__m128i*)(res), sum);
      }
@@ -68,7 +68,7 @@ index 955f2a4..c79f267 100644
  
  void svt_aom_sad64x64x4d_avx2(const uint8_t* src, int src_stride, const uint8_t* const ref[4], int ref_stride,
 diff --git a/Source/Lib/ASM_AVX2/convolve_avx2.c b/Source/Lib/ASM_AVX2/convolve_avx2.c
-index 8c98c52..a395cc1 100644
+index 270c259..b7e87c6 100644
 --- a/Source/Lib/ASM_AVX2/convolve_avx2.c
 +++ b/Source/Lib/ASM_AVX2/convolve_avx2.c
 @@ -1586,7 +1586,7 @@ void svt_aom_subtract_block_avx2(int rows, int cols, int16_t* diff_ptr, ptrdiff_
@@ -80,7 +80,7 @@ index 8c98c52..a395cc1 100644
          break;
      }
  }
-@@ -1841,7 +1841,7 @@ int64_t svt_av1_block_error_avx2(const TranLow* coeff, const TranLow* dqcoeff, i
+@@ -1840,7 +1840,7 @@ int64_t svt_av1_block_error_avx2(const TranLow* coeff, const TranLow* dqcoeff, i
      _mm_storel_epi64((__m128i*)(&sse), sse_reg128);
  
      _mm_storel_epi64((__m128i*)(ssz), ssz_reg128);
@@ -163,10 +163,10 @@ index b6f14d3..b325e30 100644
  %%end:
  %endif
 diff --git a/Source/Lib/ASM_AVX2/variance_impl_avx2.c b/Source/Lib/ASM_AVX2/variance_impl_avx2.c
-index a66a916..979bdb7 100644
+index 8fec65f..6493bd5 100644
 --- a/Source/Lib/ASM_AVX2/variance_impl_avx2.c
 +++ b/Source/Lib/ASM_AVX2/variance_impl_avx2.c
-@@ -219,7 +219,7 @@ static inline int bilinear_sum_sse_avx2(__m256i sum_reg, __m256i sse_reg, unsign
+@@ -246,7 +246,7 @@ static inline int bilinear_sum_sse_avx2(__m256i sum_reg, __m256i sse_reg, unsign
      *sse = _mm_cvtsi128_si32(_mm256_castsi256_si128(sse_reg)) + _mm_cvtsi128_si32(_mm256_extracti128_si256(sse_reg, 1));
      const int sum = _mm_cvtsi128_si32(_mm256_castsi256_si128(sum_reg)) +
          _mm_cvtsi128_si32(_mm256_extracti128_si256(sum_reg, 1));
@@ -175,25 +175,25 @@ index a66a916..979bdb7 100644
      return sum;
  }
  
-@@ -411,7 +411,7 @@ unsigned int svt_aom_sub_pixel_variance32xh_avx2(const uint8_t* src, int src_str
+@@ -435,7 +435,7 @@ unsigned int svt_aom_sub_pixel_variance32xh_avx2(const uint8_t* src, int src_str
          }
      }
-     CALC_SUM_AND_SSE
+     CALC_SUM_AND_SSE;
 -    _mm256_zeroupper();
 +    //_mm256_zeroupper();
      return sum;
  }
  
-@@ -643,7 +643,7 @@ unsigned int svt_aom_sub_pixel_variance16xh_avx2(const uint8_t* src, int src_str
+@@ -665,7 +665,7 @@ unsigned int svt_aom_sub_pixel_variance16xh_avx2(const uint8_t* src, int src_str
          }
      }
-     CALC_SUM_AND_SSE
+     CALC_SUM_AND_SSE;
 -    _mm256_zeroupper();
 +    //_mm256_zeroupper();
      return sum;
  }
  
-@@ -869,7 +869,7 @@ unsigned int aom_sub_pixel_avg_variance32xh_avx2(
+@@ -891,7 +891,7 @@ unsigned int aom_sub_pixel_avg_variance32xh_avx2(
      }
    }
    CALC_SUM_AND_SSE

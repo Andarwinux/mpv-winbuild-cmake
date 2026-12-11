@@ -1,16 +1,43 @@
-From f58145ec97c8acb836ebcfa1bbf27d8b19b49618 Mon Sep 17 00:00:00 2001
+From 5d1326374e93bbf5361d794077ade15beb6bcb57 Mon Sep 17 00:00:00 2001
 From: _ <>
 Date: Tue, 26 May 2026 00:00:00 +0000
 Subject: [PATCH] increase avx512 gather/scatter costs
 
 ---
- .../lib/Target/X86/X86TargetTransformInfo.cpp | 21 ++++++++++++++++---
- .../Transforms/Vectorize/LoopVectorize.cpp    |  7 +++----
+ llvm/include/llvm/CodeGen/BasicTTIImpl.h      | 15 +++++++++++++
+ .../lib/Target/X86/X86TargetTransformInfo.cpp | 22 ++++++++++++++++---
+ .../Transforms/Vectorize/LoopVectorize.cpp    |  7 +++---
  .../lib/Transforms/Vectorize/VPlanRecipes.cpp |  2 +-
- 3 files changed, 22 insertions(+), 8 deletions(-)
+ 4 files changed, 38 insertions(+), 8 deletions(-)
 
+diff --git a/llvm/include/llvm/CodeGen/BasicTTIImpl.h b/llvm/include/llvm/CodeGen/BasicTTIImpl.h
+index 8d901c0b71e..5c22c2252f7 100644
+--- a/llvm/include/llvm/CodeGen/BasicTTIImpl.h
++++ b/llvm/include/llvm/CodeGen/BasicTTIImpl.h
+@@ -765,6 +765,21 @@ public:
+     // estimating the branch count. As a result, we'll ignore the branch limits
+     // until someone finds a case where it matters in practice.
+ 
++    for (BasicBlock *BB : L->blocks()) {
++      auto *BI = dyn_cast<CondBrInst>(BB->getTerminator());
++      if (llvm::any_of(*BB, [&](Instruction &I) {
++            auto *VT = dyn_cast<VectorType>(I.getType());
++            return VT && VT->getElementType()->isIntegerTy(1);
++          }) ||
++          (BI && L->contains(BI->getSuccessor(0)) &&
++          L->contains(BI->getSuccessor(1)) &&
++          !llvm::any_of(L->getSubLoops(),
++                        [&](Loop *SL) { return SL->contains(BB); }))) {
++        UP.FullUnrollMaxCount = 1;
++        break;
++      }
++    }
++
+     unsigned MaxOps;
+     const TargetSubtargetInfo *ST = getST();
+     if (std::optional<unsigned> Threshold = getPartialUnrollingThreshold())
 diff --git a/llvm/lib/Target/X86/X86TargetTransformInfo.cpp b/llvm/lib/Target/X86/X86TargetTransformInfo.cpp
-index c7068c2019..57ef896d73 100644
+index 05c39e7427d..02022c3a22f 100644
 --- a/llvm/lib/Target/X86/X86TargetTransformInfo.cpp
 +++ b/llvm/lib/Target/X86/X86TargetTransformInfo.cpp
 @@ -220,6 +220,8 @@ InstructionCost X86TTIImpl::getArithmeticInstrCost(
@@ -89,21 +116,29 @@ index c7068c2019..57ef896d73 100644
  
      // For extractions we just need to shuffle the element to index 0, which
      // should be very cheap (assume cost = 1). For insertions we need to shuffle
-@@ -7820,6 +7832,9 @@ InstructionCost X86TTIImpl::getInterleavedMemoryOpCostAVX512(
+@@ -7299,6 +7311,7 @@ InstructionCost X86TTIImpl::getGSVectorCost(unsigned Opcode,
+ 
+   assert(isa<VectorType>(SrcVTy) && "Unexpected type in getGSVectorCost");
+   unsigned VF = cast<FixedVectorType>(SrcVTy)->getNumElements();
++  if(cast<FixedVectorType>(SrcVTy)->getPrimitiveSizeInBits().getFixedValue() > 512) return InstructionCost::getInvalid();
+ 
+   // Try to reduce index size from 64 bit (default for GEP)
+   // to 32. It is essential for VF 16. If the index can't be reduced to 32, the
+@@ -7821,6 +7834,9 @@ InstructionCost X86TTIImpl::getInterleavedMemoryOpCostAVX512(
    MVT VT =
        MVT::getVectorVT(TLI->getSimpleValueType(DL, VecTy->getScalarType()), VF);
  
-+  if(DL.getTypeSizeInBits(VecTy) > 2048) return InstructionCost::getInvalid();
++  if(DL.getTypeSizeInBits(VecTy) > 4096) return InstructionCost::getInvalid();
 +  if(UseMaskedMemOp && (Factor > 4 || DL.getTypeSizeInBits(VecTy) > 512)) return InstructionCost::getInvalid();
 +
    InstructionCost MaskCost;
    if (UseMaskedMemOp) {
      APInt DemandedLoadStoreElts = APInt::getZero(VecTy->getNumElements());
 diff --git a/llvm/lib/Transforms/Vectorize/LoopVectorize.cpp b/llvm/lib/Transforms/Vectorize/LoopVectorize.cpp
-index 21a61082d8..0f06022b92 100644
+index bf977857d2c..7f4809dff3e 100644
 --- a/llvm/lib/Transforms/Vectorize/LoopVectorize.cpp
 +++ b/llvm/lib/Transforms/Vectorize/LoopVectorize.cpp
-@@ -3496,7 +3496,7 @@ LoopVectorizationPlanner::selectInterleaveCount(VPlan &Plan, ElementCount VF,
+@@ -3480,7 +3480,7 @@ LoopVectorizationPlanner::selectInterleaveCount(VPlan &Plan, ElementCount VF,
  
    // Interleave if we vectorized this loop and there is a reduction that could
    // benefit from interleaving.
@@ -112,7 +147,7 @@ index 21a61082d8..0f06022b92 100644
      LLVM_DEBUG(dbgs() << "LV: Interleaving because of reductions.\n");
      return IC;
    }
-@@ -4261,11 +4261,10 @@ void LoopVectorizationCostModel::setCostBasedWideningDecision(ElementCount VF) {
+@@ -4245,11 +4245,10 @@ void LoopVectorizationCostModel::setCostBasedWideningDecision(ElementCount VF) {
        // write down this decision and use it during vectorization.
        InstructionCost Cost;
        InstWidening Decision;
@@ -127,7 +162,7 @@ index 21a61082d8..0f06022b92 100644
          Cost = GatherScatterCost;
        } else {
 diff --git a/llvm/lib/Transforms/Vectorize/VPlanRecipes.cpp b/llvm/lib/Transforms/Vectorize/VPlanRecipes.cpp
-index 363740b1ba..7b0a5b2391 100644
+index 363740b1baa..7b0a5b23914 100644
 --- a/llvm/lib/Transforms/Vectorize/VPlanRecipes.cpp
 +++ b/llvm/lib/Transforms/Vectorize/VPlanRecipes.cpp
 @@ -4612,7 +4612,7 @@ InstructionCost VPWidenMemoryRecipe::computeCost(ElementCount VF,

@@ -26,6 +26,7 @@ ExternalProject_Add(openal-soft
         -DALSOFT_CPUEXT_SSE2=OFF
         -DALSOFT_CPUEXT_SSE3=OFF
         -DALSOFT_CPUEXT_SSE4_1=OFF
+        "-DCMAKE_CXX_FLAGS='-include cstdlib'"
     BUILD_ENVIRONMENT_MODIFICATION
         _PACKAGE_NAME=set:${package}
         _BINARY_DIR=set:<BINARY_DIR>

@@ -1,17 +1,17 @@
-From 5d1326374e93bbf5361d794077ade15beb6bcb57 Mon Sep 17 00:00:00 2001
+From e754a1a7a4f126c9fce2b0e7009ef353c43f5a96 Mon Sep 17 00:00:00 2001
 From: _ <>
 Date: Tue, 26 May 2026 00:00:00 +0000
 Subject: [PATCH] increase avx512 gather/scatter costs
 
 ---
- llvm/include/llvm/CodeGen/BasicTTIImpl.h      | 15 +++++++++++++
- .../lib/Target/X86/X86TargetTransformInfo.cpp | 22 ++++++++++++++++---
- .../Transforms/Vectorize/LoopVectorize.cpp    |  7 +++---
- .../lib/Transforms/Vectorize/VPlanRecipes.cpp |  2 +-
- 4 files changed, 38 insertions(+), 8 deletions(-)
+ llvm/include/llvm/CodeGen/BasicTTIImpl.h      | 15 +++++++++++
+ .../lib/Target/X86/X86TargetTransformInfo.cpp | 25 ++++++++++++++++---
+ .../Transforms/Vectorize/LoopVectorize.cpp    |  9 +++----
+ .../lib/Transforms/Vectorize/VPlanRecipes.cpp |  5 ++--
+ 4 files changed, 44 insertions(+), 10 deletions(-)
 
 diff --git a/llvm/include/llvm/CodeGen/BasicTTIImpl.h b/llvm/include/llvm/CodeGen/BasicTTIImpl.h
-index 8d901c0b71e..5c22c2252f7 100644
+index 8d901c0b7..5c22c2252 100644
 --- a/llvm/include/llvm/CodeGen/BasicTTIImpl.h
 +++ b/llvm/include/llvm/CodeGen/BasicTTIImpl.h
 @@ -765,6 +765,21 @@ public:
@@ -37,7 +37,7 @@ index 8d901c0b71e..5c22c2252f7 100644
      const TargetSubtargetInfo *ST = getST();
      if (std::optional<unsigned> Threshold = getPartialUnrollingThreshold())
 diff --git a/llvm/lib/Target/X86/X86TargetTransformInfo.cpp b/llvm/lib/Target/X86/X86TargetTransformInfo.cpp
-index 05c39e7427d..02022c3a22f 100644
+index 05c39e742..5175e94bb 100644
 --- a/llvm/lib/Target/X86/X86TargetTransformInfo.cpp
 +++ b/llvm/lib/Target/X86/X86TargetTransformInfo.cpp
 @@ -220,6 +220,8 @@ InstructionCost X86TTIImpl::getArithmeticInstrCost(
@@ -124,7 +124,17 @@ index 05c39e7427d..02022c3a22f 100644
  
    // Try to reduce index size from 64 bit (default for GEP)
    // to 32. It is essential for VF 16. If the index can't be reduced to 32, the
-@@ -7821,6 +7834,9 @@ InstructionCost X86TTIImpl::getInterleavedMemoryOpCostAVX512(
+@@ -7520,6 +7533,9 @@ bool X86TTIImpl::isLegalMaskedExpandLoad(Type *DataTy, Align Alignment) const {
+   if (ScalarTy->isHalfTy() || ScalarTy->isBFloatTy())
+     return ST->hasVBMI2();
+ 
++  if (ScalarTy->isPointerTy())
++    return true;
++
+   if (!ScalarTy->isIntegerTy())
+     return false;
+ 
+@@ -7821,6 +7837,9 @@ InstructionCost X86TTIImpl::getInterleavedMemoryOpCostAVX512(
    MVT VT =
        MVT::getVectorVT(TLI->getSimpleValueType(DL, VecTy->getScalarType()), VF);
  
@@ -135,9 +145,18 @@ index 05c39e7427d..02022c3a22f 100644
    if (UseMaskedMemOp) {
      APInt DemandedLoadStoreElts = APInt::getZero(VecTy->getNumElements());
 diff --git a/llvm/lib/Transforms/Vectorize/LoopVectorize.cpp b/llvm/lib/Transforms/Vectorize/LoopVectorize.cpp
-index bf977857d2c..7f4809dff3e 100644
+index bf977857d..c8e899dca 100644
 --- a/llvm/lib/Transforms/Vectorize/LoopVectorize.cpp
 +++ b/llvm/lib/Transforms/Vectorize/LoopVectorize.cpp
+@@ -1929,7 +1929,7 @@ bool LoopVectorizationCostModel::isLegalGatherOrScatter(Instruction *I,
+ 
+ bool LoopVectorizationCostModel::isScalarWithPredication(Instruction *I,
+                                                          ElementCount VF) {
+-  if (!isPredicatedInst(I))
++  if (!isPredicatedInst(I) || true)
+     return false;
+ 
+   // Do we have a non-scalar lowering for this predicated
 @@ -3480,7 +3480,7 @@ LoopVectorizationPlanner::selectInterleaveCount(VPlan &Plan, ElementCount VF,
  
    // Interleave if we vectorized this loop and there is a reduction that could
@@ -162,15 +181,22 @@ index bf977857d2c..7f4809dff3e 100644
          Cost = GatherScatterCost;
        } else {
 diff --git a/llvm/lib/Transforms/Vectorize/VPlanRecipes.cpp b/llvm/lib/Transforms/Vectorize/VPlanRecipes.cpp
-index 363740b1baa..7b0a5b23914 100644
+index d632cde56..78c62fed4 100644
 --- a/llvm/lib/Transforms/Vectorize/VPlanRecipes.cpp
 +++ b/llvm/lib/Transforms/Vectorize/VPlanRecipes.cpp
-@@ -4612,7 +4612,7 @@ InstructionCost VPWidenMemoryRecipe::computeCost(ElementCount VF,
+@@ -4610,12 +4610,13 @@ InstructionCost VPWidenMemoryRecipe::computeCost(ElementCount VF,
+                    : isa<VPWidenStoreRecipe>(R)   ? Intrinsic::masked_scatter
+                    : isa<VPWidenLoadEVLRecipe>(R) ? Intrinsic::vp_gather
+                                                   : Intrinsic::vp_scatter;
+-    return Ctx.TTI.getAddressComputationCost(PtrTy, nullptr, nullptr,
++    InstructionCost Cost = Ctx.TTI.getAddressComputationCost(PtrTy, nullptr, nullptr,
+                                              Ctx.CostKind) +
             Ctx.TTI.getMemIntrinsicInstrCost(
                 MemIntrinsicCostAttributes(IID, Ty, Ptr, IsMasked, Alignment,
                                            &Ingredient),
 -               Ctx.CostKind);
 +               Ctx.CostKind) * 6;
++    return Cost < 224 ? Cost : InstructionCost::getInvalid();
    }
  
    InstructionCost Cost = 0;

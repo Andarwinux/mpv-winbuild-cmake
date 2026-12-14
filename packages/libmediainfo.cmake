@@ -1,5 +1,6 @@
 ExternalProject_Add(libmediainfo
     DEPENDS
+        brotli
         zlib
         zenlib
     GIT_REPOSITORY https://github.com/MediaArea/MediaInfoLib.git
@@ -9,6 +10,7 @@ ExternalProject_Add(libmediainfo
     UPDATE_COMMAND ""
     CONFIGURE_COMMAND ${EXEC} ${CMAKE_COMMAND} -H<SOURCE_DIR>/Project/CMake -B<BINARY_DIR>
         ${cmake_conf_args}
+        -DBUILD_BROTLI=OFF
         -DBUILD_ZLIB=OFF
         -DBUILD_ZENLIB=OFF
         -DCURL_FOUND=OFF

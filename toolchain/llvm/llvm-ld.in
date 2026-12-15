@@ -12,7 +12,7 @@ else
     FLAGS+=" --thinlto-cache-dir=@MINGW_INSTALL_PREFIX@/thinlto --thinlto-cache-policy=$POLICY"
     FLAGS+=" -O3 --lto-O3 --lto-CGO3 --gc-sections --icf=all -Xlink=-release -Xlink=-opt:lldtailmerge -Xlink=-cetcompat -Xlink=-cetcompatstrict -Xlink=-pdbsourcepath:C:\\ -Xlink=-pdbaltpath:%_PDB%"
     if [ "$_PDB_GENERATE" == "1" ]; then
-        FLAGS+=" -Xlink=-debug:ghash,nodwarf,symtab --pdb="
+        FLAGS+=" -Xlink=-debug:ghash,nodwarf,symtab -Xlink=-debugtype:cv,fixup --pdb="
     fi
     if [ "$_LTO_ENABLED" != "0" ]; then
         FLAGS+=" @MLLVM_FLAGS@"

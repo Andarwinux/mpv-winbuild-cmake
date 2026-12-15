@@ -1,4 +1,4 @@
-From b1aa26eff67532c17a083f74b7d2f6b05eb7e001 Mon Sep 17 00:00:00 2001
+From fc283b3d3172a290ae716dd077d95ebafa3d8973 Mon Sep 17 00:00:00 2001
 From: _ <>
 Date: Fri, 27 Nov 2026 00:00:00 +0000
 Subject: [PATCH] Lower IS_FPCLASS to VFPCLASS for vector types
@@ -34,7 +34,7 @@ index 215979d73d..ba491c209a 100644
  enum IPREFIXES {
    IP_NO_PREFIX = 0,
 diff --git a/llvm/lib/Target/X86/X86ISelLowering.cpp b/llvm/lib/Target/X86/X86ISelLowering.cpp
-index 18991e9561..287d5a523e 100644
+index f5419b9ce8..f844a558df 100644
 --- a/llvm/lib/Target/X86/X86ISelLowering.cpp
 +++ b/llvm/lib/Target/X86/X86ISelLowering.cpp
 @@ -12,6 +12,7 @@
@@ -53,7 +53,7 @@ index 18991e9561..287d5a523e 100644
  #include "llvm/ADT/SmallBitVector.h"
  #include "llvm/ADT/SmallSet.h"
  #include "llvm/ADT/SmallVector.h"
-@@ -2061,6 +2063,17 @@ X86TargetLowering::X86TargetLowering(const X86TargetMachine &TM,
+@@ -2073,6 +2075,17 @@ X86TargetLowering::X86TargetLowering(const X86TargetMachine &TM,
  
      if (Subtarget.hasDQI()) {
        setOperationAction(ISD::MUL,        MVT::v8i64, Legal);
@@ -71,7 +71,7 @@ index 18991e9561..287d5a523e 100644
      }
  
      if (Subtarget.hasCDI()) {
-@@ -2228,6 +2241,10 @@ X86TargetLowering::X86TargetLowering(const X86TargetMachine &TM,
+@@ -2240,6 +2253,10 @@ X86TargetLowering::X86TargetLowering(const X86TargetMachine &TM,
        // MULHS is only a win when the low multiply can use vpmullq; non-VLX
        // targets handle VPMULLQ by implicit widening.
        setOperationAction(ISD::MULHS, MVT::v4i64, Custom);
@@ -82,7 +82,7 @@ index 18991e9561..287d5a523e 100644
      }
  
      if (Subtarget.hasCDI()) {
-@@ -2438,6 +2455,8 @@ X86TargetLowering::X86TargetLowering(const X86TargetMachine &TM,
+@@ -2450,6 +2467,8 @@ X86TargetLowering::X86TargetLowering(const X86TargetMachine &TM,
        SetFPMinMaxAction(MVT::v32f16);
        setOperationAction(ISD::LRINT, MVT::v32f16, Legal);
        setOperationAction(ISD::LLRINT, MVT::v8f16, Legal);
@@ -91,7 +91,7 @@ index 18991e9561..287d5a523e 100644
      }
  
      setOperationAction(ISD::FP_TO_SINT,         MVT::v8i16, Custom);
-@@ -2449,6 +2468,10 @@ X86TargetLowering::X86TargetLowering(const X86TargetMachine &TM,
+@@ -2461,6 +2480,10 @@ X86TargetLowering::X86TargetLowering(const X86TargetMachine &TM,
      setOperationAction(ISD::SETCC, MVT::v8f16, Custom);
      setOperationAction(ISD::SETCC, MVT::v16f16, Custom);
  
@@ -102,7 +102,7 @@ index 18991e9561..287d5a523e 100644
      // Without VLX, v8f16/v16f16 are widened to 512-bit ops during isel.
      for (auto VT : {MVT::f16, MVT::v8f16, MVT::v16f16, MVT::v32f16})
        for (unsigned Opc :
-@@ -2499,7 +2522,13 @@ X86TargetLowering::X86TargetLowering(const X86TargetMachine &TM,
+@@ -2511,7 +2534,13 @@ X86TargetLowering::X86TargetLowering(const X86TargetMachine &TM,
  
        setOperationAction(ISD::LRINT, MVT::v8f16, Legal);
        setOperationAction(ISD::LRINT, MVT::v16f16, Legal);
@@ -116,7 +116,7 @@ index 18991e9561..287d5a523e 100644
    }
  
    // Keep v8bf16 legal with AVX even without native bf16 instructions so that
-@@ -2619,6 +2648,11 @@ X86TargetLowering::X86TargetLowering(const X86TargetMachine &TM,
+@@ -2631,6 +2660,11 @@ X86TargetLowering::X86TargetLowering(const X86TargetMachine &TM,
        setCondCodeAction(ISD::SETOEQ, VT, Custom);
        setCondCodeAction(ISD::SETUNE, VT, Custom);
      }
@@ -128,7 +128,7 @@ index 18991e9561..287d5a523e 100644
    }
  
    // Partial reductions that map onto the dot product instructions:
-@@ -23261,6 +23295,170 @@ SDValue X86TargetLowering::lowerFaddFsub(SDValue Op, SelectionDAG &DAG) const {
+@@ -23403,6 +23437,170 @@ SDValue X86TargetLowering::lowerFaddFsub(SDValue Op, SelectionDAG &DAG) const {
    return lowerAddSubToHorizontalOp(Op, SDLoc(Op), DAG, Subtarget);
  }
  
@@ -299,7 +299,7 @@ index 18991e9561..287d5a523e 100644
  /// ISD::FROUND is defined to round to nearest with ties rounding away from 0.
  /// This mode isn't supported in hardware on X86. But as long as we aren't
  /// compiling with trapping math, we can emulate this with
-@@ -35152,6 +35350,7 @@ SDValue X86TargetLowering::LowerOperation(SDValue Op, SelectionDAG &DAG) const {
+@@ -35341,6 +35539,7 @@ SDValue X86TargetLowering::LowerOperation(SDValue Op, SelectionDAG &DAG) const {
    case ISD::FADD:
    case ISD::FSUB:               return lowerFaddFsub(Op, DAG);
    case ISD::FROUND:             return LowerFROUND(Op, DAG);
@@ -308,7 +308,7 @@ index 18991e9561..287d5a523e 100644
    case ISD::FNEG:               return LowerFABSorFNEG(Op, DAG);
    case ISD::FCOPYSIGN:          return LowerFCOPYSIGN(Op, DAG);
 diff --git a/llvm/lib/Target/X86/X86InstrAVX512.td b/llvm/lib/Target/X86/X86InstrAVX512.td
-index 52f34735ed..70104f6c28 100644
+index f597315cc4..59f0c55288 100644
 --- a/llvm/lib/Target/X86/X86InstrAVX512.td
 +++ b/llvm/lib/Target/X86/X86InstrAVX512.td
 @@ -2625,6 +2625,34 @@ multiclass avx512_fp_fpclass_all<string OpcodeStr, bits<8> opcVec,
@@ -347,14 +347,14 @@ index 52f34735ed..70104f6c28 100644
  // Mask register copy, including
  // - copy between mask registers
 diff --git a/llvm/lib/Target/X86/X86TargetTransformInfo.cpp b/llvm/lib/Target/X86/X86TargetTransformInfo.cpp
-index a173e00fa2..da75a8ff14 100644
+index fe9a8ee317..b25f1619ed 100644
 --- a/llvm/lib/Target/X86/X86TargetTransformInfo.cpp
 +++ b/llvm/lib/Target/X86/X86TargetTransformInfo.cpp
-@@ -4801,6 +4801,16 @@ X86TTIImpl::getIntrinsicInstrCost(const IntrinsicCostAttributes &ICA,
+@@ -4871,6 +4871,16 @@ X86TTIImpl::getIntrinsicInstrCost(const IntrinsicCostAttributes &ICA,
      { X86ISD::VROTLI,  MVT::v32i8,   {  1,  6,  1,  2 } }, // gf2p8affineqb
      { X86ISD::VROTLI,  MVT::v64i8,   {  1,  6,  1,  2 } }, // gf2p8affineqb
    };
-+  static const CostKindTblEntry AVX512DQCostTbl[] = {
++  static const CostKindTblEntry AVX512DQFPCCostTbl[] = {
 +    { ISD::IS_FPCLASS, MVT::v16f32,  {  1,  1,  1,  1 } }, // vfpclassps
 +    { ISD::IS_FPCLASS, MVT::v8f64,   {  1,  1,  1,  1 } }, // vfpclasspd
 +    { ISD::IS_FPCLASS, MVT::v8f32,   {  1,  1,  1,  1 } }, // vfpclassps
@@ -367,7 +367,7 @@ index a173e00fa2..da75a8ff14 100644
    static const CostKindTblEntry GLMCostTbl[] = {
      { ISD::FSQRT,      MVT::f32,     { 19, 20, 1, 1 } }, // sqrtss
      { ISD::FSQRT,      MVT::v4f32,   { 37, 41, 1, 5 } }, // sqrtps
-@@ -5246,6 +5256,13 @@ X86TTIImpl::getIntrinsicInstrCost(const IntrinsicCostAttributes &ICA,
+@@ -5325,6 +5335,13 @@ X86TTIImpl::getIntrinsicInstrCost(const IntrinsicCostAttributes &ICA,
    case Intrinsic::clmul:
      ISD = ISD::CLMUL;
      break;
@@ -381,12 +381,12 @@ index a173e00fa2..da75a8ff14 100644
    }
  
    if (ISD != ISD::DELETED_NODE) {
-@@ -5329,6 +5346,11 @@ X86TTIImpl::getIntrinsicInstrCost(const IntrinsicCostAttributes &ICA,
+@@ -5408,6 +5425,11 @@ X86TTIImpl::getIntrinsicInstrCost(const IntrinsicCostAttributes &ICA,
          if (auto KindCost = Entry->Cost[CostKind])
            return adjustTableCost(Entry->ISD, *KindCost, LT, ICA.getFlags());
  
 +    if (ST->hasDQI())
-+      if (const auto *Entry = CostTableLookup(AVX512DQCostTbl, ISD, MTy))
++      if (const auto *Entry = CostTableLookup(AVX512DQFPCCostTbl, ISD, MTy))
 +        if (auto KindCost = Entry->Cost[CostKind])
 +          return adjustTableCost(Entry->ISD, *KindCost, LT, ICA.getFlags());
 +

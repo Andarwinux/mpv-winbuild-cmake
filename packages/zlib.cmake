@@ -10,6 +10,7 @@ ExternalProject_Add(zlib
     CONFIGURE_ENVIRONMENT_MODIFICATION
         _IS_CONFIGURE=set:1
     CONFIGURE_COMMAND ${EXEC} echo > <SOURCE_DIR>/utils/CMakeLists.txt
+    COMMAND ${EXEC} sed -i [['/_mm256_zeroupper/d']] <SOURCE_DIR>/arch/x86/*.c
     COMMAND ${EXEC} ${CMAKE_COMMAND} -H<SOURCE_DIR> -B<BINARY_DIR>
         ${cmake_conf_args}
         ${zlib_force_skip_check}

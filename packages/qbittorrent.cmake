@@ -29,7 +29,7 @@ ExternalProject_Add(qbittorrent
         -DTESTING=OFF
         -DSTACKTRACE=OFF
         -DCMAKE_CXX_STANDARD=23
-        "-DCMAKE_CXX_FLAGS='-lrpcrt4 -lusp10 -lbz2 -lbrotlicommon -lbrotlidec -lbrotlienc -lzstd -DQ_DECL_VECTORCALL=__vectorcall -DQT_VECTORCALL=__vectorcall'"
+        "-DCMAKE_CXX_FLAGS='-lrpcrt4 -lusp10 -lbz2 -lbrotlicommon -lbrotlidec -lbrotlienc -lzstd -DQ_DECL_VECTORCALL=__vectorcall -DQT_VECTORCALL=__vectorcall -ffile-prefix-map=${boost_src}/=build/boost/'"
     BUILD_ENVIRONMENT_MODIFICATION
         _PACKAGE_NAME=set:${package}
         _BINARY_DIR=set:<BINARY_DIR>

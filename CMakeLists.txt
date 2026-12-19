@@ -81,7 +81,6 @@ set(MINGW_INSTALL_PREFIX ${CMAKE_INSTALL_PREFIX}/${TARGET_ARCH} CACHE PATH "Targ
 set(SINGLE_SOURCE_LOCATION "${CMAKE_CURRENT_BINARY_DIR}/src_packages" CACHE PATH "Repository or tarball stored path")
 cmake_path(GET CMAKE_INSTALL_PREFIX FILENAME CMAKE_INSTALL_PREFIX_NAME)
 cmake_path(GET MINGW_INSTALL_PREFIX FILENAME MINGW_INSTALL_PREFIX_NAME)
-option(ENABLE_LEGACY_MPV "Build legacy mpv.exe without consoleAllocationPolicy" OFF)
 option(FORCE_UNWINDV3 "force enable x64 SEH unwindv3 for non-APX" OFF)
 option(USE_FULLLTO_FOR_DEVIRT "Use FullLTO for some packages for better devirtualization" OFF)
 set(LLVM_ENABLE_LTO "OFF" CACHE STRING "OFF, ON, Thin and Full")

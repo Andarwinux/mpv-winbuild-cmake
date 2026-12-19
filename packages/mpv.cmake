@@ -91,40 +91,16 @@ if(NOT DEFINED CMAKE_SCRIPT_MODE_FILE)
         LOG_DOWNLOAD 1 LOG_UPDATE 1 LOG_PATCH 1 LOG_CONFIGURE 1 LOG_BUILD 1 LOG_INSTALL 1
     )
 
-    get_property(mpv_src TARGET mpv PROPERTY _EP_SOURCE_DIR)
-    if(ENABLE_LEGACY_MPV)
-    set(copy-binary-dep build-legacy)
-    ExternalProject_Add_Step(mpv build-legacy
-        DEPENDEES install
-        LOG 1
-        ENVIRONMENT_MODIFICATION
-            _PACKAGE_NAME=set:${package}
-            _BINARY_DIR=set:<BINARY_DIR>
-            _IS_HONOR_NANS_ENABLED=set:1
-            _IS_UNWIND_ALLOWED=set:1
-            _IS_EXCEPTIONS_ALLOWED=set:1
-            _FORCE_HIDE_DLLEXPORT=set:1
-        COMMAND ${EXEC} _IS_CONFIGURE=1 meson setup --reconfigure <BINARY_DIR>/legacy <BINARY_DIR>/source/${package}
-            ${mpv_conf}
-            -Dlibmpv=false
-            -Dcplayer=true
-            -Dwin32-subsystem=windows
-        ${trim_path} <BINARY_DIR>/legacy/config.h
-        COMMAND ${EXEC} ninja -C <BINARY_DIR>/legacy mpv.exe
-        COMMAND ${CMAKE_COMMAND} -E copy <BINARY_DIR>/legacy/mpv.exe <BINARY_DIR>/mpv-package/mpv-legacy.exe
-    )
-    else()
-    set(copy-binary-dep install)
-    endif()
-
     ExternalProject_Add_Step(mpv copy-binary
-        DEPENDEES ${copy-binary-dep}
+        DEPENDEES install
         COMMAND ${CMAKE_COMMAND} -E copy <BINARY_DIR>/build/mpv.exe <BINARY_DIR>/mpv-package/mpv.exe
         COMMAND ${CMAKE_COMMAND} -E copy <BINARY_DIR>/build/mpv.pdb <BINARY_DIR>/mpv-package/mpv.pdb
         COMMAND ${CMAKE_COMMAND} -E copy <SOURCE_DIR>/etc/mpv-register.bat <BINARY_DIR>/mpv-package/mpv-register.bat
         COMMAND ${CMAKE_COMMAND} -E copy <SOURCE_DIR>/etc/mpv-unregister.bat <BINARY_DIR>/mpv-package/mpv-unregister.bat
         COMMENT "Copying mpv binaries"
     )
+
+    get_property(mpv_src TARGET mpv PROPERTY _EP_SOURCE_DIR)
 
     ExternalProject_Add_Step(mpv copy-package-dir
         DEPENDEES copy-binary

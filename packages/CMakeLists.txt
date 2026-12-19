@@ -87,8 +87,6 @@ list(APPEND ep
     chromaprint
     ffmpeg
     mpv
-    mpv-debug-plugin
-    mpv-menu-plugin
     sqlite
     zenlib
     libmediainfo

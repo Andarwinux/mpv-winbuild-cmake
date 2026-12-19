@@ -75,7 +75,7 @@ if(NOT DEFINED CMAKE_SCRIPT_MODE_FILE)
         CONFIGURE_COMMAND ${CMAKE_COMMAND} -E copy_directory <SOURCE_DIR> <BINARY_DIR>/source/${package}
         COMMAND ${EXEC} meson setup --reconfigure <BINARY_DIR>/build <BINARY_DIR>/source/${package}
             ${mpv_conf}
-            -Dlibmpv=true
+            -Dlibmpv=false
             -Dcplayer=true
         ${trim_path} <BINARY_DIR>/build/config.h
         BUILD_ENVIRONMENT_MODIFICATION

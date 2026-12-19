@@ -9,14 +9,9 @@ if(NOT DEFINED CMAKE_SCRIPT_MODE_FILE)
         -Dd3d-hwaccel=enabled
         -Dd3d11=enabled
         -Dd3d9-hwaccel=enabled
-        -Ddirect3d=enabled
         -Ddvda=enabled
         -Ddvdnav=enabled
-        -Degl-angle=enabled
-        -Dgl-dxinterop-d3d9=enabled
-        -Dgl-dxinterop=enabled
-        -Dgl-win32=enabled
-        -Dgl=enabled
+        -Dgl=disabled
         -Diconv=enabled
         -Djavascript=enabled
         -Djpeg=enabled
@@ -46,7 +41,6 @@ if(NOT DEFINED CMAKE_SCRIPT_MODE_FILE)
     )
     ExternalProject_Add(mpv
         DEPENDS
-            angle-headers
             nvcodec-headers
             ffmpeg
             fribidi

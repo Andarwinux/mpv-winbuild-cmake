@@ -54,7 +54,6 @@ list(APPEND ep
     libsrt
     libarchive
     libjxl
-    angle-headers
     mujs
     spirv-headers
     spirv-tools

@@ -236,6 +236,9 @@ set(qt_target_features
     -DQT_FEATURE_winsdkicu=ON
     -DQT_FEATURE_windows_ioring=ON
     -DQT_FEATURE_zstd=ON
+    -DQT_FEATURE_opengl=OFF
+    -DQT_FEATURE_opengl_dynamic=OFF
+    -DINPUT_opengl=no
 )
 
 set(qt_force_skip_check

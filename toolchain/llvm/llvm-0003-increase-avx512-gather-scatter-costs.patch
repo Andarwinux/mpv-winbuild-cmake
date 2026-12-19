@@ -148,7 +148,7 @@ index 3873c5872..98018c7a7 100644
        MVT::getVectorVT(TLI->getSimpleValueType(DL, VecTy->getScalarType()), VF);
  
 +  if(DL.getTypeSizeInBits(VecTy) > 4096) return InstructionCost::getInvalid();
-+  if(UseMaskedMemOp && (Factor > 4 || DL.getTypeSizeInBits(VecTy) > 512)) return InstructionCost::getInvalid();
++  if(UseMaskedMemOp && (Factor > 3 || DL.getTypeSizeInBits(VecTy) > 512)) return InstructionCost::getInvalid();
 +
    InstructionCost MaskCost;
    if (UseMaskedMemOp) {

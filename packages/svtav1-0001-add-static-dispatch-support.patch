@@ -1,4 +1,4 @@
-From 2ade5fadf9fc7a90e0ae9cb7f7498562b2bd5058 Mon Sep 17 00:00:00 2001
+From 539e6c2eae6ba7322ba6eefdbc6dbb7202baa76e Mon Sep 17 00:00:00 2001
 From: _ <>
 Date: Wed, 31 Dec 2025 00:00:00 +0000
 Subject: [PATCH] add static dispatch support
@@ -10,19 +10,19 @@ Subject: [PATCH] add static dispatch support
  Source/Lib/ASM_AVX2/itx16_avx2.asm            |  2 +-
  Source/Lib/ASM_AVX2/itx_avx2.asm              |  2 +-
  Source/Lib/ASM_AVX2/variance_impl_avx2.c      |  8 +-
- Source/Lib/ASM_SSE2/x86inc.asm                | 33 ++++----
- Source/Lib/Codec/aom_dsp_rtcd.c               | 39 ++++++++--
+ Source/Lib/ASM_SSE2/x86inc.asm                | 33 +++++---
+ Source/Lib/Codec/aom_dsp_rtcd.c               | 39 +++++++--
  Source/Lib/Codec/aom_dsp_rtcd.h               |  2 +-
- Source/Lib/Codec/common_dsp_rtcd.c            | 76 +++++++++++++------
+ Source/Lib/Codec/common_dsp_rtcd.c            | 79 ++++++++++++++-----
  Source/Lib/Codec/common_dsp_rtcd.h            |  2 +-
  third_party/aom/aom_ports/x86.h               |  9 ++-
- 12 files changed, 139 insertions(+), 63 deletions(-)
+ 12 files changed, 145 insertions(+), 60 deletions(-)
 
 diff --git a/Source/Lib/ASM_AVX2/compute_sad_intrin_avx2.c b/Source/Lib/ASM_AVX2/compute_sad_intrin_avx2.c
-index 27c0042..682e8a8 100644
+index 7c481a6..a942d74 100644
 --- a/Source/Lib/ASM_AVX2/compute_sad_intrin_avx2.c
 +++ b/Source/Lib/ASM_AVX2/compute_sad_intrin_avx2.c
-@@ -3741,7 +3741,7 @@ void svt_aom_sad32x8x4d_avx2(const uint8_t* src, int src_stride, const uint8_t*
+@@ -3740,7 +3740,7 @@ void svt_aom_sad32x8x4d_avx2(const uint8_t* src, int src_stride, const uint8_t*
  
          _mm_storeu_si128((__m128i*)(res), sum);
      }
@@ -31,7 +31,7 @@ index 27c0042..682e8a8 100644
  }
  
  void svt_aom_sad32x16x4d_avx2(const uint8_t* src, int src_stride, const uint8_t* const ref[4], int ref_stride,
-@@ -3806,7 +3806,7 @@ void svt_aom_sad32x16x4d_avx2(const uint8_t* src, int src_stride, const uint8_t*
+@@ -3805,7 +3805,7 @@ void svt_aom_sad32x16x4d_avx2(const uint8_t* src, int src_stride, const uint8_t*
  
          _mm_storeu_si128((__m128i*)(res), sum);
      }
@@ -40,7 +40,7 @@ index 27c0042..682e8a8 100644
  }
  
  static INLINE void sad32x32x4d_avx2(const uint8_t* src, int src_stride, const uint8_t* const ref[4], int ref_stride,
-@@ -3871,7 +3871,7 @@ static INLINE void sad32x32x4d_avx2(const uint8_t* src, int src_stride, const ui
+@@ -3870,7 +3870,7 @@ static INLINE void sad32x32x4d_avx2(const uint8_t* src, int src_stride, const ui
  
          _mm_storeu_si128((__m128i*)(res), sum);
      }
@@ -49,7 +49,7 @@ index 27c0042..682e8a8 100644
  }
  
  void svt_aom_sad32x32x4d_avx2(const uint8_t* src, int src_stride, const uint8_t* const ref[4], int ref_stride,
-@@ -3955,7 +3955,7 @@ void svt_aom_sad64x16x4d_avx2(const uint8_t* src, int src_stride, const uint8_t*
+@@ -3954,7 +3954,7 @@ void svt_aom_sad64x16x4d_avx2(const uint8_t* src, int src_stride, const uint8_t*
  
          _mm_storeu_si128((__m128i*)(res), sum);
      }
@@ -58,7 +58,7 @@ index 27c0042..682e8a8 100644
  }
  
  SIMD_INLINE void sad64x64x4d_avx2(const uint8_t* src, int src_stride, const uint8_t* const ref[4], int ref_stride,
-@@ -4034,7 +4034,7 @@ SIMD_INLINE void sad64x64x4d_avx2(const uint8_t* src, int src_stride, const uint
+@@ -4033,7 +4033,7 @@ SIMD_INLINE void sad64x64x4d_avx2(const uint8_t* src, int src_stride, const uint
  
          _mm_storeu_si128((__m128i*)(res), sum);
      }
@@ -289,7 +289,7 @@ index 3dd97b3..4eda70b 100644
      %define mmsize 16
      %define num_mmregs 8
 diff --git a/Source/Lib/Codec/aom_dsp_rtcd.c b/Source/Lib/Codec/aom_dsp_rtcd.c
-index 45bc830..d7ec2cf 100644
+index 253d205..daafcdf 100644
 --- a/Source/Lib/Codec/aom_dsp_rtcd.c
 +++ b/Source/Lib/Codec/aom_dsp_rtcd.c
 @@ -41,13 +41,13 @@
@@ -346,7 +346,7 @@ index 45bc830..d7ec2cf 100644
      flags = 0;
      //to use C: flags=0
 diff --git a/Source/Lib/Codec/aom_dsp_rtcd.h b/Source/Lib/Codec/aom_dsp_rtcd.h
-index 7186f04..8dafa01 100644
+index bdd214d..baac333 100644
 --- a/Source/Lib/Codec/aom_dsp_rtcd.h
 +++ b/Source/Lib/Codec/aom_dsp_rtcd.h
 @@ -42,7 +42,7 @@ extern "C" {
@@ -359,7 +359,7 @@ index 7186f04..8dafa01 100644
  RTCD_EXTERN bool svt_aom_use_avx512;
  
 diff --git a/Source/Lib/Codec/common_dsp_rtcd.c b/Source/Lib/Codec/common_dsp_rtcd.c
-index 76ecf07..e22feff 100644
+index 52438bc..095ad68 100644
 --- a/Source/Lib/Codec/common_dsp_rtcd.c
 +++ b/Source/Lib/Codec/common_dsp_rtcd.c
 @@ -75,15 +75,15 @@ EbCpuFlags svt_aom_get_cpu_flags() {
@@ -387,32 +387,32 @@ index 76ecf07..e22feff 100644
      // aom checks for {f,dq,cd,bw,vl} and also {vbmi,vbmi2,gfni,vaes,vpclmulqdq,vnni,bitalg,popcntdq}
      // for avx512 availability. We have the two sections separated since we still need to be able to
      // test avx512 on skylake, which has only the first set of features.
-@@ -266,12 +266,21 @@ EbCpuFlags svt_aom_get_cpu_flags(void) {
- #else // end _MSC_VER
- 
- EbCpuFlags svt_aom_get_cpu_flags() {
--    EbCpuFlags flags = 0;
-+    EbCpuFlags flags = EB_CPU_FLAGS_NEON|EB_CPU_FLAGS_ARM_CRC32;
- 
-     // safe to call multiple times, and threadsafe
- 
--#if CONFIG_ARM_NEON_IS_GUARANTEED
--    flags |= EB_CPU_FLAGS_NEON;
+@@ -237,6 +237,24 @@ EbCpuFlags svt_aom_get_cpu_flags(void) {
+ // IsProcessorFeaturePresent() parameter documentation:
+ // https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-isprocessorfeaturepresent#parameters
+ EbCpuFlags svt_aom_get_cpu_flags(void) {
++
++    EbCpuFlags flagsx = EB_CPU_FLAGS_NEON|EB_CPU_FLAGS_ARM_CRC32;
++
 +#if defined(__ARM_FEATURE_DOTPROD)
-+    flags |= EB_CPU_FLAGS_NEON_DOTPROD;
++    flagsx |= EB_CPU_FLAGS_NEON_DOTPROD;
 +#endif
 +#if defined(__ARM_FEATURE_MATMUL_INT8)
-+    flags |= EB_CPU_FLAGS_NEON_I8MM;
++    flagsx |= EB_CPU_FLAGS_NEON_I8MM;
 +#endif
 +#if defined(__ARM_FEATURE_SVE)
-+    flags |= EB_CPU_FLAGS_SVE;
++    flagsx |= EB_CPU_FLAGS_SVE;
 +#endif
 +#if defined(EB_CPU_FLAGS_SVE2)
-+    flags |= EB_CPU_FLAGS_SVE2;
- #endif
- 
-     return flags;
-@@ -317,13 +326,13 @@ EbCpuFlags svt_aom_get_cpu_flags_to_use() { return 0; }
++    flagsx |= EB_CPU_FLAGS_SVE2;
++#endif
++
++    return flagsx;
++
+ #if CONFIG_ARM_NEON_IS_GUARANTEED
+     EbCpuFlags flags = EB_CPU_FLAGS_NEON; // Neon is mandatory in Armv8.0-A.
+ #else
+@@ -333,13 +351,13 @@ EbCpuFlags svt_aom_get_cpu_flags_to_use() { return 0; }
  #endif /* EN_AVX512_SUPPORT */
  
  #define SET_FUNCTIONS_X86(ptr, mmx, sse, sse2, sse3, ssse3, sse4_1, sse4_2, avx, avx2, avx512) \
@@ -433,7 +433,7 @@ index 76ecf07..e22feff 100644
      SET_FUNCTION(ptr, avx, EB_CPU_FLAGS_AVX)                                                   \
      SET_FUNCTION(ptr, avx2, EB_CPU_FLAGS_AVX2)                                                 \
      SET_FUNCTION_AVX512(ptr, avx512)
-@@ -501,7 +510,30 @@ void svt_aom_setup_common_rtcd_internal(EbCpuFlags flags) {
+@@ -517,7 +535,30 @@ void svt_aom_setup_common_rtcd_internal(EbCpuFlags flags) {
      /** Should be done during library initialization,
          but for safe limiting cpu flags again. */
  #if defined ARCH_X86_64 || defined ARCH_AARCH64
@@ -465,7 +465,7 @@ index 76ecf07..e22feff 100644
  #else
      flags = 0;
      //to use C: flags=0
-@@ -614,8 +646,8 @@ void svt_aom_setup_common_rtcd_internal(EbCpuFlags flags) {
+@@ -630,8 +671,8 @@ void svt_aom_setup_common_rtcd_internal(EbCpuFlags flags) {
      SET_SSE2_AVX2_AVX512(svt_av1_jnt_convolve_x, svt_av1_jnt_convolve_x_c, svt_av1_jnt_convolve_x_sse2, svt_av1_jnt_convolve_x_avx2, svt_av1_jnt_convolve_x_avx512);
      SET_SSE2_AVX2_AVX512(svt_av1_jnt_convolve_y, svt_av1_jnt_convolve_y_c, svt_av1_jnt_convolve_y_sse2, svt_av1_jnt_convolve_y_avx2, svt_av1_jnt_convolve_y_avx512);
  #endif // CONFIG_ENABLE_INTER_COMPOUND

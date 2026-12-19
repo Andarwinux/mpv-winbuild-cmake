@@ -1,9 +1,7 @@
-get_property(src_glad TARGET glad PROPERTY _EP_SOURCE_DIR)
 get_property(src_fast_float TARGET fast_float PROPERTY _EP_SOURCE_DIR)
 ExternalProject_Add(libplacebo
     DEPENDS
         fast_float
-        glad
         lcms2
         shaderc
         spirv-cross
@@ -19,19 +17,17 @@ ExternalProject_Add(libplacebo
     CONFIGURE_ENVIRONMENT_MODIFICATION
         _IS_CONFIGURE=set:1
     CONFIGURE_COMMAND ${CMAKE_COMMAND} -E copy_directory <SOURCE_DIR> <BINARY_DIR>/source/${package}
-    COMMAND ${CMAKE_COMMAND} -E rm -rf <BINARY_DIR>/source/${package}/3rdparty/glad
     COMMAND ${CMAKE_COMMAND} -E rm -rf <BINARY_DIR>/source/${package}/3rdparty/fast_float
-    COMMAND ${CMAKE_COMMAND} -E create_symlink ${src_glad} <BINARY_DIR>/source/${package}/3rdparty/glad
     COMMAND ${CMAKE_COMMAND} -E create_symlink ${src_fast_float} <BINARY_DIR>/source/${package}/3rdparty/fast_float
     COMMAND ${EXEC} meson setup --reconfigure <BINARY_DIR>/build <BINARY_DIR>/source/${package}
         ${meson_conf_args}
         -Dd3d11=enabled
         -Ddemos=false
         -Ddovi=enabled
-        -Dgl-proc-addr=enabled
+        -Dgl-proc-addr=disabled
         -Dlcms=enabled
         -Dlibdovi=disabled
-        -Dopengl=enabled
+        -Dopengl=disabled
         -Dshaderc=enabled
         -Dvk-proc-addr=enabled
         -Dxxhash=enabled

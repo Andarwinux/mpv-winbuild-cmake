@@ -64,7 +64,6 @@ list(APPEND ep
     libsdl2
     openal-soft
     shaderc
-    glad
     fast_float
     svtav1
     libplacebo

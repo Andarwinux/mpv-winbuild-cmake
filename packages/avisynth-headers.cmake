@@ -3,7 +3,7 @@ ExternalProject_Add(avisynth-headers
     SOURCE_DIR ${SOURCE_LOCATION}
     GIT_CLONE_FLAGS "--sparse --filter=tree:0"
     GIT_PROGRESS TRUE
-    GIT_CLONE_POST_COMMAND "sparse-checkout set --no-cone /* !distrib"
+    GIT_CLONE_POST_COMMAND "sparse-checkout set --no-cone /* !/*/ /avs_core !/avs_core/*/ /avs_core/include /avs_core/core/*.in"
     GIT_SUBMODULES ""
     GIT_CONFIG "submodule.recurse=false"
     UPDATE_COMMAND ""

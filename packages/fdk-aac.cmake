@@ -1,7 +1,8 @@
 ExternalProject_Add(fdk-aac
     GIT_REPOSITORY https://github.com/mstorsjo/fdk-aac.git
     SOURCE_DIR ${SOURCE_LOCATION}
-    GIT_CLONE_FLAGS "--depth=1 --filter=tree:0"
+    GIT_CLONE_FLAGS "--depth=1 --sparse --filter=tree:0"
+    GIT_CLONE_POST_COMMAND "sparse-checkout set --no-cone /* !/rust !/test !/tests !/m4 !/.github"
     GIT_PROGRESS TRUE
     PATCH_COMMAND ${EXEC} ${GIT_EXECUTABLE} am --3way ${CMAKE_CURRENT_SOURCE_DIR}/fdk-aac-0*.patch
     UPDATE_COMMAND ""

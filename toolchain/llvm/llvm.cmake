@@ -11,7 +11,7 @@ ExternalProject_Add(llvm
     GIT_CLONE_POST_COMMAND "sparse-checkout set --no-cone /* !*/test !*/docs !*/unittests !*/examples !*/benchmarks !/.ci !/.github !/utils !/llvm/utils/gn !/lldb !/mlir !/clang-tools-extra !/flang !/openmp !/libclc !/bolt !/cross-project-tests !/offload !/llvm-libgcc !/third-party !/flang-rt !/polly !/libsycl !/orc-rt /third-party/siphash /lld/docs/CMakeLists.txt /libc/benchmarks/CMakeLists.txt !/llvm/lib/Target/*/ /llvm/lib/Target/X86 /llvm/lib/Target/AArch64 /llvm/lib/Target/NVPTX /llvm/lib/Target/*/*.td"
     UPDATE_COMMAND ""
     PATCH_COMMAND ${EXEC} ${GIT_EXECUTABLE} am --3way ${CMAKE_CURRENT_SOURCE_DIR}/llvm/${llvm_patch}
-    COMMAND ${EXEC} ${GIT_EXECUTABLE} am --3way ${CMAKE_CURRENT_SOURCE_DIR}/llvm/llvm-0*.patch
+    COMMAND ${EXEC} ${GIT_EXECUTABLE} am --3way ${CMAKE_CURRENT_SOURCE_DIR}/llvm/llvm-0*.patch --whitespace=fix --exclude=llvm/test/* --exclude=llvm/unittests/*
     GIT_REMOTE_NAME origin
     GIT_TAG main
     LIST_SEPARATOR ^^

@@ -6,7 +6,7 @@ ExternalProject_Add(aom
     SOURCE_DIR ${SOURCE_LOCATION}
     GIT_CLONE_FLAGS "--depth=1 --sparse --filter=tree:0"
     GIT_PROGRESS TRUE
-    GIT_CLONE_POST_COMMAND "sparse-checkout set --no-cone /* !doc !examples !test !tools test/test.cmake"
+    GIT_CLONE_POST_COMMAND "sparse-checkout set --no-cone /* !/doc !/examples !/test !/tools !/third_party/googletest /test/test.cmake"
     GIT_REMOTE_NAME origin
     GIT_TAG main
     PATCH_COMMAND ${EXEC} ${GIT_EXECUTABLE} am --3way ${CMAKE_CURRENT_SOURCE_DIR}/aom-*.patch

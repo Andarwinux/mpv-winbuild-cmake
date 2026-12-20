@@ -1,7 +1,8 @@
 ExternalProject_Add(x265
     GIT_REPOSITORY https://github.com/Multicorewareinc/x265.git
     SOURCE_DIR ${SOURCE_LOCATION}
-    GIT_CLONE_FLAGS "--filter=tree:0"
+    GIT_CLONE_FLAGS "--sparse --filter=tree:0"
+    GIT_CLONE_POST_COMMAND "sparse-checkout set --no-cone /* !/doc !/build !/.github !/source/test !/source/models !/source/common/arm !/source/common/loongarch64 !/source/common/ppc !/source/common/riscv64"
     GIT_REMOTE_NAME origin
     GIT_TAG master
     GIT_PROGRESS TRUE

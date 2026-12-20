@@ -99,7 +99,7 @@ ExternalProject_Add(cmake-package
     UPDATE_COMMAND "" # We use a customized update method
     CONFIGURE_ENVIRONMENT_MODIFICATION
         _IS_CONFIGURE=set:1
-    CONFIGURE_COMMAND ${EXEC} ${CMAKE_COMMAND} -H<SOURCE_DIR> -B<BINARY_DIR>
+    CONFIGURE_COMMAND ${EXEC} ${CMAKE_COMMAND} -S<SOURCE_DIR> -B<BINARY_DIR>
         ${cmake_conf_args}
         -DFEATURE_A=OFF
     BUILD_ENVIRONMENT_MODIFICATION

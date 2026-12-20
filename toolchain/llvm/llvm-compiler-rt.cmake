@@ -6,7 +6,7 @@ ExternalProject_Add(llvm-compiler-rt
     SOURCE_DIR ${LLVM_SRC}
     CONFIGURE_ENVIRONMENT_MODIFICATION
         _IS_CONFIGURE=set:1
-    CONFIGURE_COMMAND ${EXEC} ${CMAKE_COMMAND} -H<SOURCE_DIR>/compiler-rt -B<BINARY_DIR>
+    CONFIGURE_COMMAND ${EXEC} ${CMAKE_COMMAND} -S<SOURCE_DIR>/compiler-rt -B<BINARY_DIR>
         ${cmake_conf_args}
         -DCMAKE_INSTALL_PREFIX=${CMAKE_INSTALL_PREFIX}/lib/clang/${clang_version}
         -DCMAKE_C_COMPILER_TARGET=${TARGET_CPU}-pc-windows-gnu

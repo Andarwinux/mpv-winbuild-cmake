@@ -9,7 +9,7 @@ ExternalProject_Add(libwebp
     CONFIGURE_ENVIRONMENT_MODIFICATION
         _IS_CONFIGURE=set:1
     CONFIGURE_COMMAND ${EXEC} sed -i [['/unset/d']] <SOURCE_DIR>/cmake/cpu.cmake
-    COMMAND ${EXEC} ${CMAKE_COMMAND} -H<SOURCE_DIR> -B<BINARY_DIR>
+    COMMAND ${EXEC} ${CMAKE_COMMAND} -S<SOURCE_DIR> -B<BINARY_DIR>
         ${cmake_conf_args}
         ${libwebp_force_skip_check}
         -DWEBP_BUILD_ANIM_UTILS=OFF

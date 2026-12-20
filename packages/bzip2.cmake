@@ -9,7 +9,7 @@ ExternalProject_Add(bzip2
     UPDATE_COMMAND ""
     CONFIGURE_ENVIRONMENT_MODIFICATION
         _IS_CONFIGURE=set:1
-    CONFIGURE_COMMAND ${EXEC} ${CMAKE_COMMAND} -H<SOURCE_DIR> -B<BINARY_DIR>
+    CONFIGURE_COMMAND ${EXEC} ${CMAKE_COMMAND} -S<SOURCE_DIR> -B<BINARY_DIR>
         ${cmake_conf_args}
         ${bzip_force_skip_check}
         -DENABLE_LIB_ONLY=ON

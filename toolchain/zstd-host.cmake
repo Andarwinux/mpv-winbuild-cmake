@@ -7,7 +7,7 @@ ExternalProject_Add(zstd-host
     UPDATE_COMMAND ""
     GIT_REMOTE_NAME origin
     GIT_TAG dev
-    CONFIGURE_COMMAND ${EXEC_HOST} ${CMAKE_COMMAND} -H<SOURCE_DIR>/build/cmake -B<BINARY_DIR>
+    CONFIGURE_COMMAND ${EXEC_HOST} ${CMAKE_COMMAND} -S<SOURCE_DIR>/build/cmake -B<BINARY_DIR>
         -GNinja
         -DCMAKE_BUILD_TYPE=Release
         -DBUILD_SHARED_LIBS=OFF

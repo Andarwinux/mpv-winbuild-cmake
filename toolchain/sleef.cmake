@@ -10,7 +10,7 @@ ExternalProject_Add(sleef
     CONFIGURE_ENVIRONMENT_MODIFICATION
         _IS_CONFIGURE=set:1
     CONFIGURE_COMMAND ${EXEC} sed -i [['/FP_CONTRACT/d']] <SOURCE_DIR>/src/libm/*.c <SOURCE_DIR>/src/libm/sleefinline_header.h.org.in
-    COMMAND ${EXEC_HOST} ${CMAKE_COMMAND} -H<SOURCE_DIR> -B<BINARY_DIR>/host
+    COMMAND ${EXEC_HOST} ${CMAKE_COMMAND} -S<SOURCE_DIR> -B<BINARY_DIR>/host
         -GNinja
         -DCMAKE_BUILD_TYPE=Release
         -DBUILD_SHARED_LIBS=OFF
@@ -43,7 +43,7 @@ ExternalProject_Add(sleef
         "-DCMALE_CXX_FLAGS='-g0'"
     COMMAND ${EXEC} ninja -C <BINARY_DIR>/host mkunroll mkrename mkdisp mkalias mkdisp mkdispatch mkrename_gnuabi mkmasked_gnuabi addSuffix
     COMMAND ${EXEC} sed -i [['s/ALIGNED(8192)/ALIGNED(64)/g']] <SOURCE_DIR>/src/dft/unroll0.org
-    COMMAND ${EXEC} ${CMAKE_COMMAND} -H<SOURCE_DIR> -B<BINARY_DIR>
+    COMMAND ${EXEC} ${CMAKE_COMMAND} -S<SOURCE_DIR> -B<BINARY_DIR>
         ${cmake_conf_args}
         -DNATIVE_BUILD_DIR=<BINARY_DIR>/host
         -DSLEEF_SHOW_CONFIG=ON

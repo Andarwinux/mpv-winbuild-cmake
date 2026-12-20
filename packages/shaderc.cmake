@@ -22,7 +22,7 @@ ExternalProject_Add(shaderc
     COMMAND ${EXEC} echo > ${src_spirv-tools}/test/CMakeLists.txt
     COMMAND ${EXEC} echo > ${src_spirv-tools}/examples/CMakeLists.txt
     COMMAND ${EXEC} echo > ${src_spirv-tools}/source/fuzz/CMakeLists.txt
-    COMMAND ${EXEC} ${CMAKE_COMMAND} -H<SOURCE_DIR> -B<BINARY_DIR>
+    COMMAND ${EXEC} ${CMAKE_COMMAND} -S<SOURCE_DIR> -B<BINARY_DIR>
         ${cmake_conf_args}
         -DSHADERC_SKIP_TESTS=ON
         -DSHADERC_SKIP_SPVC=ON

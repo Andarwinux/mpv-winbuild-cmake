@@ -18,7 +18,7 @@ ExternalProject_Add(aom
     COMMAND ${EXEC} sed -i [['s/-DHWY_DISABLE_PCLMUL_AES//g']] <SOURCE_DIR>/CMakeLists.txt
     COMMAND ${EXEC} ${CMAKE_COMMAND} -E copy_directory ${src_hwy}/hwy <SOURCE_DIR>/third_party/highway/hwy
     COMMAND ${EXEC} echo > <SOURCE_DIR>/test/test.cmake
-    COMMAND ${EXEC} ${CMAKE_COMMAND} -H<SOURCE_DIR> -B<BINARY_DIR>
+    COMMAND ${EXEC} ${CMAKE_COMMAND} -S<SOURCE_DIR> -B<BINARY_DIR>
         ${cmake_conf_args}
         -DENABLE_EXAMPLES=OFF
         -DENABLE_DOCS=OFF

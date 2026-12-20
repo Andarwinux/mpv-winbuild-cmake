@@ -9,7 +9,7 @@ ExternalProject_Add(zlib-host
     GIT_TAG develop
     CONFIGURE_COMMAND ${EXEC} echo > <SOURCE_DIR>/utils/CMakeLists.txt
     COMMAND ${EXEC} sed -i [['/_mm256_zeroupper/d']] <SOURCE_DIR>/arch/x86/*.c
-    COMMAND ${EXEC_HOST} ${CMAKE_COMMAND} -H<SOURCE_DIR> -B<BINARY_DIR>
+    COMMAND ${EXEC_HOST} ${CMAKE_COMMAND} -S<SOURCE_DIR> -B<BINARY_DIR>
         -GNinja
         -DCMAKE_BUILD_TYPE=Release
         -DBUILD_SHARED_LIBS=OFF

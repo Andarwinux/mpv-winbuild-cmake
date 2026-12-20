@@ -10,7 +10,7 @@ ExternalProject_Add(uchardet
     CONFIGURE_COMMAND ""
     COMMAND ${EXEC} echo > <SOURCE_DIR>/doc/CMakeLists.txt
     COMMAND ${EXEC} echo > <SOURCE_DIR>/test/CMakeLists.txt
-    COMMAND ${EXEC} ${CMAKE_COMMAND} -H<SOURCE_DIR> -B<BINARY_DIR>
+    COMMAND ${EXEC} ${CMAKE_COMMAND} -S<SOURCE_DIR> -B<BINARY_DIR>
         ${cmake_conf_args}
         -DBUILD_STATIC=ON
         -DBUILD_BINARY=OFF

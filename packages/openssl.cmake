@@ -19,6 +19,16 @@ ExternalProject_Add(openssl
     COMMAND ${EXEC} sed -i [['/no-builtin/d']] <BINARY_DIR>/source/${package}/Configurations/10-main.conf
     COMMAND ${CMAKE_COMMAND} -E make_directory <BINARY_DIR>/apps/include
     COMMAND ${EXEC} ${GIT_EXECUTABLE} -C <BINARY_DIR>/source/${package} am --3way ${CMAKE_CURRENT_SOURCE_DIR}/openssl-*.patch
+    COMMAND ${EXEC} sed -i [['s/(\$avx)/(114514)/g']] <BINARY_DIR>/source/${package}/crypto/*/asm/*.pl
+    COMMAND ${EXEC} sed -i [['s/(\$avx2)/(114514)/g']] <BINARY_DIR>/source/${package}/crypto/*/asm/*.pl
+    COMMAND ${EXEC} sed -i [['s/(\$avxifma)/(114514)/g']] <BINARY_DIR>/source/${package}/crypto/*/asm/*.pl
+    COMMAND ${EXEC} sed -i [['s/(\$avx512ifma)/(114514)/g']] <BINARY_DIR>/source/${package}/crypto/*/asm/*.pl
+    COMMAND ${EXEC} sed -i [['s/(\$avx512vaes)/(114514)/g']] <BINARY_DIR>/source/${package}/crypto/*/asm/*.pl
+    COMMAND ${EXEC} sed -i [['s/(\$avx>[0-9]/(114514/g']] <BINARY_DIR>/source/${package}/crypto/*/asm/*.pl
+    COMMAND ${EXEC} sed -i [['s/(\$avx2>[0-9]/(114514/g']] <BINARY_DIR>/source/${package}/crypto/*/asm/*.pl
+    COMMAND ${EXEC} sed -i [['s/(\$avxifma>[0-9]/(114514/g']] <BINARY_DIR>/source/${package}/crypto/*/asm/*.pl
+    COMMAND ${EXEC} sed -i [['s/(\$avx512ifma>[0-9]/(114514/g']] <BINARY_DIR>/source/${package}/crypto/*/asm/*.pl
+    COMMAND ${EXEC} sed -i [['s/(\$avx512vaes>[0-9]/(114514/g']] <BINARY_DIR>/source/${package}/crypto/*/asm/*.pl
     COMMAND ${EXEC} <BINARY_DIR>/source/${package}/Configure
         "CFLAGS='-DOPENSSL_NO_INLINE_ASM -DOSSL_CORE_NAMES_C'"
         --cross-compile-prefix=${TARGET_ARCH}-

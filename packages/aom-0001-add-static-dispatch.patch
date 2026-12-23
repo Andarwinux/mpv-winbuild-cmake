@@ -1,16 +1,15 @@
-From c0577acceab1980533ba8c0ae77ee38603d461bb Mon Sep 17 00:00:00 2001
+From b26213c3434f8a93b85750a88296e151f29f544c Mon Sep 17 00:00:00 2001
 From: _ <>
 Date: Sun, 8 Nov 2026 00:00:00 +0000
 Subject: [PATCH] add static dispatch
 
 ---
  aom/src/aom_encoder.c            |  4 ++--
- aom_dsp/x86/sad_avx2.c           |  4 ----
  aom_dsp/x86/variance_impl_avx2.c |  5 -----
  aom_ports/aarch64_cpudetect.c    | 15 ++++++++++++++-
  aom_ports/x86.h                  |  6 +++++-
  cmake/rtcd.pl                    |  6 +++---
- 6 files changed, 24 insertions(+), 16 deletions(-)
+ 5 files changed, 24 insertions(+), 12 deletions(-)
 
 diff --git a/aom/src/aom_encoder.c b/aom/src/aom_encoder.c
 index 6ad6582..ec05c28 100644
@@ -28,42 +27,6 @@ index 6ad6582..ec05c28 100644
    }
  
    return SAVE_STATUS(ctx, res);
-diff --git a/aom_dsp/x86/sad_avx2.c b/aom_dsp/x86/sad_avx2.c
-index dc8854b..2f08a8a 100644
---- a/aom_dsp/x86/sad_avx2.c
-+++ b/aom_dsp/x86/sad_avx2.c
-@@ -41,7 +41,6 @@ static inline unsigned int sad64xh_avx2(const uint8_t *src_ptr, int src_stride,
-   sum_sad128 = _mm256_extracti128_si256(sum_sad, 1);
-   sum_sad128 = _mm_add_epi32(_mm256_castsi256_si128(sum_sad), sum_sad128);
-   unsigned int res = (unsigned int)_mm_cvtsi128_si32(sum_sad128);
--  _mm256_zeroupper();
-   return res;
- }
- 
-@@ -103,7 +102,6 @@ FSAD64
-     sum_sad128 = _mm256_extracti128_si256(sum_sad, 1);                        \
-     sum_sad128 = _mm_add_epi32(_mm256_castsi256_si128(sum_sad), sum_sad128);  \
-     unsigned int res = (unsigned int)_mm_cvtsi128_si32(sum_sad128);           \
--    _mm256_zeroupper();                                                       \
-     return res;                                                               \
-   }
- 
-@@ -147,7 +145,6 @@ static inline unsigned int sad32xh_avx2(const uint8_t *src_ptr, int src_stride,
-   sum_sad128 = _mm256_extracti128_si256(sum_sad, 1);
-   sum_sad128 = _mm_add_epi32(_mm256_castsi256_si128(sum_sad), sum_sad128);
-   unsigned int res = (unsigned int)_mm_cvtsi128_si32(sum_sad128);
--  _mm256_zeroupper();
-   return res;
- }
- 
-@@ -215,7 +212,6 @@ FSAD32
-     sum_sad128 = _mm256_extracti128_si256(sum_sad, 1);                        \
-     sum_sad128 = _mm_add_epi32(_mm256_castsi256_si128(sum_sad), sum_sad128);  \
-     unsigned int res = (unsigned int)_mm_cvtsi128_si32(sum_sad128);           \
--    _mm256_zeroupper();                                                       \
-     return res;                                                               \
-   }
- 
 diff --git a/aom_dsp/x86/variance_impl_avx2.c b/aom_dsp/x86/variance_impl_avx2.c
 index 93439e5..da024ae 100644
 --- a/aom_dsp/x86/variance_impl_avx2.c

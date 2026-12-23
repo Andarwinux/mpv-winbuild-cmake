@@ -1,4 +1,4 @@
-From 6b2372497995374513bf974b8062dc0f687054c0 Mon Sep 17 00:00:00 2001
+From cfde6800a0e1bfe557df3b8455e83ad2d48ee6be Mon Sep 17 00:00:00 2001
 From: _ <>
 Date: Sat, 24 Oct 2026 00:00:00 +0000
 Subject: [PATCH] force vectors be passed in xmm/ymm/zmm
@@ -8,7 +8,7 @@ Subject: [PATCH] force vectors be passed in xmm/ymm/zmm
  1 file changed, 12 insertions(+)
 
 diff --git a/llvm/lib/Target/X86/X86CallingConv.td b/llvm/lib/Target/X86/X86CallingConv.td
-index bde5f81eaa7..efb3694d443 100644
+index d7a249962e..bd3ef6ee21 100644
 --- a/llvm/lib/Target/X86/X86CallingConv.td
 +++ b/llvm/lib/Target/X86/X86CallingConv.td
 @@ -636,6 +636,18 @@ def CC_X86_Win64_C : CallingConv<[
@@ -31,5 +31,5 @@ index bde5f81eaa7..efb3694d443 100644
    CCIfType<[v16i8, v8i16, v4i32, v2i64, v8f16, v8bf16, v4f32, v2f64], CCPassIndirect<i64>>,
  
 -- 
-2.56.0
+2.98.0
 

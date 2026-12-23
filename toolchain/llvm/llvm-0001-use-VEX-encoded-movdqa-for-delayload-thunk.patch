@@ -1,4 +1,4 @@
-From 82882b3c07f14f511532c4e5827e40012817403f Mon Sep 17 00:00:00 2001
+From e7fbb959c41f0dd14ff47120c68032db34d7e77f Mon Sep 17 00:00:00 2001
 From: _ <>
 Date: Fri, 2 Jan 2026 00:00:00 +0000
 Subject: [PATCH] use VEX-encoded movdqa for delayload thunk
@@ -8,10 +8,10 @@ Subject: [PATCH] use VEX-encoded movdqa for delayload thunk
  1 file changed, 8 insertions(+), 8 deletions(-)
 
 diff --git a/lld/COFF/DLL.cpp b/lld/COFF/DLL.cpp
-index 10bc89824..6a54b712f 100644
+index ed24f11079..c55567b5bb 100644
 --- a/lld/COFF/DLL.cpp
 +++ b/lld/COFF/DLL.cpp
-@@ -249,17 +249,17 @@ static const uint8_t tailMergeX64[] = {
+@@ -292,17 +292,17 @@ static const uint8_t tailMergeX64[] = {
      0x4C, 0x89, 0x44, 0x24, 0x18,          // mov    qword ptr [rsp+18h], r8
      0x4C, 0x89, 0x4C, 0x24, 0x20,          // mov    qword ptr [rsp+20h], r9
      0x48, 0x83, 0xEC, 0x68,                // sub    rsp, 68h
@@ -38,5 +38,5 @@ index 10bc89824..6a54b712f 100644
      0x48, 0x8B, 0x54, 0x24, 0x78,          // mov    rdx, qword ptr [rsp+78h]
      0x4C, 0x8B, 0x84, 0x24, 0x80, 0, 0, 0, // mov    r8, qword ptr [rsp+80h]
 -- 
-2.52.0
+2.98.0
 

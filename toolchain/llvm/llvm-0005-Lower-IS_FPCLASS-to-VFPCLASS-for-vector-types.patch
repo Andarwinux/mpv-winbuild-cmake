@@ -1,4 +1,4 @@
-From fc283b3d3172a290ae716dd077d95ebafa3d8973 Mon Sep 17 00:00:00 2001
+From 903d4a2bbfb4ec401a5fb5b9fba56958d1081f69 Mon Sep 17 00:00:00 2001
 From: _ <>
 Date: Fri, 27 Nov 2026 00:00:00 +0000
 Subject: [PATCH] Lower IS_FPCLASS to VFPCLASS for vector types
@@ -34,7 +34,7 @@ index 215979d73d..ba491c209a 100644
  enum IPREFIXES {
    IP_NO_PREFIX = 0,
 diff --git a/llvm/lib/Target/X86/X86ISelLowering.cpp b/llvm/lib/Target/X86/X86ISelLowering.cpp
-index f5419b9ce8..f844a558df 100644
+index 78896601ff..3d7e3cfc54 100644
 --- a/llvm/lib/Target/X86/X86ISelLowering.cpp
 +++ b/llvm/lib/Target/X86/X86ISelLowering.cpp
 @@ -12,6 +12,7 @@
@@ -128,7 +128,7 @@ index f5419b9ce8..f844a558df 100644
    }
  
    // Partial reductions that map onto the dot product instructions:
-@@ -23403,6 +23437,170 @@ SDValue X86TargetLowering::lowerFaddFsub(SDValue Op, SelectionDAG &DAG) const {
+@@ -23443,6 +23477,170 @@ SDValue X86TargetLowering::lowerFaddFsub(SDValue Op, SelectionDAG &DAG) const {
    return lowerAddSubToHorizontalOp(Op, SDLoc(Op), DAG, Subtarget);
  }
  
@@ -299,7 +299,7 @@ index f5419b9ce8..f844a558df 100644
  /// ISD::FROUND is defined to round to nearest with ties rounding away from 0.
  /// This mode isn't supported in hardware on X86. But as long as we aren't
  /// compiling with trapping math, we can emulate this with
-@@ -35341,6 +35539,7 @@ SDValue X86TargetLowering::LowerOperation(SDValue Op, SelectionDAG &DAG) const {
+@@ -35389,6 +35587,7 @@ SDValue X86TargetLowering::LowerOperation(SDValue Op, SelectionDAG &DAG) const {
    case ISD::FADD:
    case ISD::FSUB:               return lowerFaddFsub(Op, DAG);
    case ISD::FROUND:             return LowerFROUND(Op, DAG);
@@ -308,7 +308,7 @@ index f5419b9ce8..f844a558df 100644
    case ISD::FNEG:               return LowerFABSorFNEG(Op, DAG);
    case ISD::FCOPYSIGN:          return LowerFCOPYSIGN(Op, DAG);
 diff --git a/llvm/lib/Target/X86/X86InstrAVX512.td b/llvm/lib/Target/X86/X86InstrAVX512.td
-index f597315cc4..59f0c55288 100644
+index fe0a2f6054..c242732d37 100644
 --- a/llvm/lib/Target/X86/X86InstrAVX512.td
 +++ b/llvm/lib/Target/X86/X86InstrAVX512.td
 @@ -2625,6 +2625,34 @@ multiclass avx512_fp_fpclass_all<string OpcodeStr, bits<8> opcVec,
@@ -347,10 +347,10 @@ index f597315cc4..59f0c55288 100644
  // Mask register copy, including
  // - copy between mask registers
 diff --git a/llvm/lib/Target/X86/X86TargetTransformInfo.cpp b/llvm/lib/Target/X86/X86TargetTransformInfo.cpp
-index fe9a8ee317..b25f1619ed 100644
+index 287084fca3..30c10b5e6c 100644
 --- a/llvm/lib/Target/X86/X86TargetTransformInfo.cpp
 +++ b/llvm/lib/Target/X86/X86TargetTransformInfo.cpp
-@@ -4871,6 +4871,16 @@ X86TTIImpl::getIntrinsicInstrCost(const IntrinsicCostAttributes &ICA,
+@@ -4998,6 +4998,16 @@ X86TTIImpl::getIntrinsicInstrCost(const IntrinsicCostAttributes &ICA,
      { X86ISD::VROTLI,  MVT::v32i8,   {  1,  6,  1,  2 } }, // gf2p8affineqb
      { X86ISD::VROTLI,  MVT::v64i8,   {  1,  6,  1,  2 } }, // gf2p8affineqb
    };
@@ -367,7 +367,7 @@ index fe9a8ee317..b25f1619ed 100644
    static const CostKindTblEntry GLMCostTbl[] = {
      { ISD::FSQRT,      MVT::f32,     { 19, 20, 1, 1 } }, // sqrtss
      { ISD::FSQRT,      MVT::v4f32,   { 37, 41, 1, 5 } }, // sqrtps
-@@ -5325,6 +5335,13 @@ X86TTIImpl::getIntrinsicInstrCost(const IntrinsicCostAttributes &ICA,
+@@ -5453,6 +5463,13 @@ X86TTIImpl::getIntrinsicInstrCost(const IntrinsicCostAttributes &ICA,
    case Intrinsic::clmul:
      ISD = ISD::CLMUL;
      break;
@@ -381,7 +381,7 @@ index fe9a8ee317..b25f1619ed 100644
    }
  
    if (ISD != ISD::DELETED_NODE) {
-@@ -5408,6 +5425,11 @@ X86TTIImpl::getIntrinsicInstrCost(const IntrinsicCostAttributes &ICA,
+@@ -5536,6 +5553,11 @@ X86TTIImpl::getIntrinsicInstrCost(const IntrinsicCostAttributes &ICA,
          if (auto KindCost = Entry->Cost[CostKind])
            return adjustTableCost(Entry->ISD, *KindCost, LT, ICA.getFlags());
  
@@ -394,5 +394,5 @@ index fe9a8ee317..b25f1619ed 100644
        if (const auto *Entry = CostTableLookup(AVX512CDCostTbl, ISD, MTy))
          if (auto KindCost = Entry->Cost[CostKind])
 -- 
-2.56.1
+2.98.0
 

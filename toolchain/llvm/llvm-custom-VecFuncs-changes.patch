@@ -1,4 +1,4 @@
-From ded53cfabf2c5512d38f61a97160760ac64ef761 Mon Sep 17 00:00:00 2001
+From 371fc58487ee02f394aba23b0b37f2f3cb6feba0 Mon Sep 17 00:00:00 2001
 From: _ <>
 Date: Mon, 22 Sep 2025 00:00:00 +0000
 Subject: [PATCH] custom VecFuncs changes
@@ -9,7 +9,7 @@ Subject: [PATCH] custom VecFuncs changes
  2 files changed, 297 insertions(+), 171 deletions(-)
 
 diff --git a/llvm/include/llvm/Analysis/VecFuncs.def b/llvm/include/llvm/Analysis/VecFuncs.def
-index 6af8b63366..88287b64fb 100644
+index 10161fa794..c9f2b9d3fc 100644
 --- a/llvm/include/llvm/Analysis/VecFuncs.def
 +++ b/llvm/include/llvm/Analysis/VecFuncs.def
 @@ -190,41 +190,41 @@ TLI_DEFINE_VECFUNC("atanhf", "_simd_atanh_f4", FIXED(4), "_ZGV_LLVM_N4v")
@@ -706,10 +706,10 @@ index 6af8b63366..88287b64fb 100644
  TLI_DEFINE_VECFUNC("tgamma", "_ZGVsMxv_tgamma",  SCALABLE(2), MASKED, "_ZGVsMxv")
  TLI_DEFINE_VECFUNC("tgammaf", "_ZGVsMxv_tgammaf", SCALABLE(4), MASKED, "_ZGVsMxv")
 diff --git a/llvm/include/llvm/IR/RuntimeLibcalls.td b/llvm/include/llvm/IR/RuntimeLibcalls.td
-index 52b3ce23b2..9c569c87d1 100644
+index e42505758e..9e98248a89 100644
 --- a/llvm/include/llvm/IR/RuntimeLibcalls.td
 +++ b/llvm/include/llvm/IR/RuntimeLibcalls.td
-@@ -4021,6 +4021,10 @@ defset list<RuntimeLibcallImpl> LIBMVEC_X86_VECFUNCS = {
+@@ -5758,6 +5758,10 @@ defset list<RuntimeLibcallImpl> LIBMVEC_X86_VECFUNCS = {
    def LIBMVEC__ZGVdN8v_tanf : LibmvecLibcall<TAN_V8F32>;
    def LIBMVEC__ZGVdN8vv___powf_finite : LibmvecLibcall<POW_FINITE_V8F32>;
    def LIBMVEC__ZGVdN8vv_powf : LibmvecLibcall<POW_V8F32>;
@@ -720,7 +720,7 @@ index 52b3ce23b2..9c569c87d1 100644
  }
  
  defset list<RuntimeLibcallImpl> LIBMVEC_AARCH64_VECFUNCS = {
-@@ -4309,7 +4313,7 @@ defset list<RuntimeLibcallImpl> SLEEFGNUABI_VF2_VECFUNCS = {
+@@ -6046,7 +6050,7 @@ defset list<RuntimeLibcallImpl> SLEEFGNUABI_VF2_VECFUNCS = {
    def _ZGVnN2v_tanh : RuntimeLibcallImpl<TANH_V2F64>;
    def _ZGVnN2v_tgamma : RuntimeLibcallImpl<TGAMMA_V2F64>;
    def _ZGVnN2vl8_modf : RuntimeLibcallImpl<MODF_V2F64>;
@@ -729,7 +729,7 @@ index 52b3ce23b2..9c569c87d1 100644
    def _ZGVnN2vl8l8_sincospi : RuntimeLibcallImpl<SINCOSPI_V2F64>;
    def _ZGVnN2vv_atan2 : RuntimeLibcallImpl<ATAN2_V2F64>;
    def _ZGVnN2vv_copysign : RuntimeLibcallImpl<COPYSIGN_V2F64>;
-@@ -4355,7 +4359,7 @@ defset list<RuntimeLibcallImpl> SLEEFGNUABI_VF4_VECFUNCS = {
+@@ -6092,7 +6096,7 @@ defset list<RuntimeLibcallImpl> SLEEFGNUABI_VF4_VECFUNCS = {
    def _ZGVnN4v_tanhf : RuntimeLibcallImpl<TANH_V4F32>;
    def _ZGVnN4v_tgammaf : RuntimeLibcallImpl<TGAMMA_V4F32>;
    def _ZGVnN4vl4_modff : RuntimeLibcallImpl<MODF_V4F32>;
@@ -738,7 +738,7 @@ index 52b3ce23b2..9c569c87d1 100644
    def _ZGVnN4vl4l4_sincospif : RuntimeLibcallImpl<SINCOSPI_V4F32>;
    def _ZGVnN4vv_atan2f : RuntimeLibcallImpl<ATAN2_V4F32>;
    def _ZGVnN4vv_copysignf : RuntimeLibcallImpl<COPYSIGN_V4F32>;
-@@ -4453,9 +4457,11 @@ defset list<RuntimeLibcallImpl> SLEEFGNUABI_SCALABLE_VECFUNCS = {
+@@ -6190,9 +6194,11 @@ defset list<RuntimeLibcallImpl> SLEEFGNUABI_SCALABLE_VECFUNCS = {
    def _ZGVsMxvvv_fmaf : RuntimeLibcallImpl<FMA_MASKED_NXV4F32>;
    def _ZGVsNxvl8_modf : RuntimeLibcallImpl<MODF_NXV2F64>;
    def _ZGVsNxvl4_modff : RuntimeLibcallImpl<MODF_NXV4F32>;
@@ -753,5 +753,5 @@ index 52b3ce23b2..9c569c87d1 100644
  }
  
 -- 
-2.56.0
+2.98.0
 

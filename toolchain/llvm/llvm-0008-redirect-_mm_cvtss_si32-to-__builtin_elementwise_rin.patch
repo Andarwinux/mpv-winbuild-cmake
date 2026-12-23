@@ -1,4 +1,4 @@
-From 6c3b7c1463a5c1ec5799f2b1d7d0b9cccd380999 Mon Sep 17 00:00:00 2001
+From 5af173e13d684fa4ea8ef5ee8b6188345940a4e3 Mon Sep 17 00:00:00 2001
 From: _ <>
 Date: Mon, 7 Dec 2026 00:00:00 +0000
 Subject: [PATCH] redirect _mm_cvtss_si32 to __builtin_elementwise_rint
@@ -35,5 +35,5 @@ index dc84cbe5e2..fbd3fa9d38 100644
  
  /// Converts a float value contained in the lower 32 bits of a vector of
 -- 
-2.56.1
+2.98.0
 

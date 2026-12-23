@@ -1,4 +1,4 @@
-From da41dafc1b2e1ad623d333c3a68fd099d3dd0088 Mon Sep 17 00:00:00 2001
+From 6cc734b7a7030526c4d687c5b72e2f965fc219e2 Mon Sep 17 00:00:00 2001
 From: _ <>
 Date: Tue, 19 May 2026 00:00:00 +0000
 Subject: [PATCH] enable enableAggressiveFMAFusion by default
@@ -8,10 +8,10 @@ Subject: [PATCH] enable enableAggressiveFMAFusion by default
  1 file changed, 2 insertions(+), 2 deletions(-)
 
 diff --git a/llvm/include/llvm/CodeGen/TargetLowering.h b/llvm/include/llvm/CodeGen/TargetLowering.h
-index 858a90e6c4..041725ad20 100644
+index 9f00658100..31a463a970 100644
 --- a/llvm/include/llvm/CodeGen/TargetLowering.h
 +++ b/llvm/include/llvm/CodeGen/TargetLowering.h
-@@ -1011,7 +1011,7 @@ public:
+@@ -1018,7 +1018,7 @@ public:
    /// Return true if target always benefits from combining into FMA for a
    /// given value type. This must typically return false on targets where FMA
    /// takes more cycles to execute than FADD.
@@ -20,7 +20,7 @@ index 858a90e6c4..041725ad20 100644
  
    /// Return true if target always benefits from combining into FMA for a
    /// given value type. This must typically return false on targets where FMA
-@@ -1257,7 +1257,7 @@ public:
+@@ -1263,7 +1263,7 @@ public:
    /// Return true if fixed-length, non-power-of-two vectors should be broken
    /// down into legal vector parts instead of scalars for internal values.
    virtual bool preferVectorizedNonPowerOfTwoTypeBreakdown() const {
@@ -30,5 +30,5 @@ index 858a90e6c4..041725ad20 100644
  
    bool shouldUseDynamicVectorTypeBreakdown(EVT VT, bool ForCallingConv) const {
 -- 
-2.56.1
+2.98.0
 

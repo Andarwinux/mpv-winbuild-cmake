@@ -1,4 +1,4 @@
-From 5df7744e2b805f0192951ae2eb498c2381734023 Mon Sep 17 00:00:00 2001
+From ce7e8fd627ebd4d47a2476772a7716a9a268b07c Mon Sep 17 00:00:00 2001
 From: Sumukh Bharadwaj <Sumukh.Bharadwaj@amd.com>
 Date: Mon, 7 Dec 2026 20:14:35 +0530
 Subject: [PATCH] Enable MaximizeBandwidth by default on X86
@@ -8,7 +8,7 @@ Subject: [PATCH] Enable MaximizeBandwidth by default on X86
  1 file changed, 5 insertions(+)
 
 diff --git a/llvm/lib/Target/X86/X86TargetTransformInfo.h b/llvm/lib/Target/X86/X86TargetTransformInfo.h
-index ec1af08d22e..634847a0432 100644
+index ec1af08d22..634847a043 100644
 --- a/llvm/lib/Target/X86/X86TargetTransformInfo.h
 +++ b/llvm/lib/Target/X86/X86TargetTransformInfo.h
 @@ -62,6 +62,11 @@ public:
@@ -24,5 +24,5 @@ index ec1af08d22e..634847a0432 100644
                                    bool HasUnorderedReductions) const override;
    InstructionCost getArithmeticInstrCost(
 -- 
-2.56.1
+2.98.0
 

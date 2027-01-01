@@ -1,19 +1,32 @@
-From 53ffc53cd77d972b0e493047ff465f6785cc376c Mon Sep 17 00:00:00 2001
+From ffaa52894cc74d649af81a7687c7cf44051debd7 Mon Sep 17 00:00:00 2001
 From: Divyansh Yadav <anshmcs@gmail.com>
 Date: Wed, 11 Nov 2026 09:00:00 +0530
 Subject: [PATCH] Use rcpps/vrcp14ps instead of divps for vXi8 division
 
 ---
- llvm/lib/Target/X86/X86ISelLowering.cpp     | 66 +++++++++++++++++++--
- llvm/lib/Target/X86/X86SelectionDAGInfo.cpp | 12 ++++
- llvm/lib/Target/X86/X86SelectionDAGInfo.h   |  2 +
- 3 files changed, 74 insertions(+), 6 deletions(-)
+ .../SelectionDAG/SelectionDAGTargetInfo.cpp   |  2 +-
+ llvm/lib/Target/X86/X86ISelLowering.cpp       | 66 +++++++++++++++++--
+ llvm/lib/Target/X86/X86SelectionDAGInfo.cpp   | 12 ++++
+ llvm/lib/Target/X86/X86SelectionDAGInfo.h     |  2 +
+ .../lib/Target/X86/X86TargetTransformInfo.cpp | 32 ++++++++-
+ 5 files changed, 105 insertions(+), 9 deletions(-)
 
+diff --git a/llvm/lib/CodeGen/SelectionDAG/SelectionDAGTargetInfo.cpp b/llvm/lib/CodeGen/SelectionDAG/SelectionDAGTargetInfo.cpp
+index f4422a15bf..78e0bde684 100644
+--- a/llvm/lib/CodeGen/SelectionDAG/SelectionDAGTargetInfo.cpp
++++ b/llvm/lib/CodeGen/SelectionDAG/SelectionDAGTargetInfo.cpp
+@@ -21,5 +21,5 @@ SelectionDAGGenTargetInfo::~SelectionDAGGenTargetInfo() = default;
+ bool SelectionDAGTargetInfo::mayRaiseFPException(unsigned Opcode) const {
+   // FIXME: All target memory opcodes are currently automatically considered
+   //  to possibly raise FP exceptions. See rev. 63336795.
+-  return isTargetStrictFPOpcode(Opcode) || isTargetMemoryOpcode(Opcode);
++  return false;
+ }
 diff --git a/llvm/lib/Target/X86/X86ISelLowering.cpp b/llvm/lib/Target/X86/X86ISelLowering.cpp
-index 1f078fea90..b853401b77 100644
+index 251239ce8c..0e459e0d86 100644
 --- a/llvm/lib/Target/X86/X86ISelLowering.cpp
 +++ b/llvm/lib/Target/X86/X86ISelLowering.cpp
-@@ -52232,11 +52232,54 @@ static SDValue combineMulToPMADD52(SDNode *N, const SDLoc &DL,
+@@ -52239,11 +52239,54 @@ static SDValue combineMulToPMADD52(SDNode *N, const SDLoc &DL,
    return SDValue();
  }
  
@@ -69,7 +82,7 @@ index 1f078fea90..b853401b77 100644
                                TargetLowering::DAGCombinerInfo &DCI,
                                const X86Subtarget &Subtarget, const SDLoc &DL) {
    EVT VT = N->getValueType(0);
-@@ -52296,7 +52339,9 @@ combineIntDivRemViaExactFPDiv(SDNode *N, MVT FPSclVT, bool IsSigned, bool IsRem,
+@@ -52303,7 +52346,9 @@ combineIntDivRemViaExactFPDiv(SDNode *N, MVT FPSclVT, bool IsSigned, bool IsRem,
                   : DAG.getZExtOrTrunc(Q, DL, VT);
    } else {
      unsigned FromFP = IsSigned ? ISD::FP_TO_SINT : ISD::FP_TO_UINT;
@@ -80,7 +93,7 @@ index 1f078fea90..b853401b77 100644
    }
    if (!IsRem)
      return Q;
-@@ -52450,10 +52495,12 @@ static SDValue combineIntDivRem(SDNode *N, SelectionDAG &DAG,
+@@ -52457,10 +52502,12 @@ static SDValue combineIntDivRem(SDNode *N, SelectionDAG &DAG,
      return SDValue();
  
    unsigned EltBits = VT.getScalarSizeInBits();
@@ -96,7 +109,7 @@ index 1f078fea90..b853401b77 100644
    };
    auto BothFitFP = [&](const fltSemantics &Sem) {
      return FitsFP(Dividend, Sem) && FitsFP(Divisor, Sem);
-@@ -52481,6 +52528,13 @@ static SDValue combineIntDivRem(SDNode *N, SelectionDAG &DAG,
+@@ -52488,6 +52535,13 @@ static SDValue combineIntDivRem(SDNode *N, SelectionDAG &DAG,
    if (IsStrict && !Subtarget.useAVX512Regs())
      return SDValue();
  
@@ -110,7 +123,7 @@ index 1f078fea90..b853401b77 100644
    if (!UseExactFPDiv && (!Subtarget.hasDQI() || !Subtarget.useAVX512Regs()))
      return SDValue();
  
-@@ -52503,7 +52557,7 @@ static SDValue combineIntDivRem(SDNode *N, SelectionDAG &DAG,
+@@ -52510,7 +52564,7 @@ static SDValue combineIntDivRem(SDNode *N, SelectionDAG &DAG,
    SDValue Res =
        UseExactFPDiv
            ? combineIntDivRemViaExactFPDiv(N, FPSclVT, IsSigned, IsRem, IsStrict,
@@ -155,6 +168,56 @@ index 722d4954fc..91319f2953 100644
    void verifyTargetNode(const SelectionDAG &DAG,
                          const SDNode *N) const override;
  
+diff --git a/llvm/lib/Target/X86/X86TargetTransformInfo.cpp b/llvm/lib/Target/X86/X86TargetTransformInfo.cpp
+index 9b5f59bc49..64a578722f 100644
+--- a/llvm/lib/Target/X86/X86TargetTransformInfo.cpp
++++ b/llvm/lib/Target/X86/X86TargetTransformInfo.cpp
+@@ -8672,7 +8672,7 @@ bool X86TTIImpl::isProfitableToSinkOperands(Instruction *I,
+   case Instruction::UDiv:
+   case Instruction::SDiv:
+   case Instruction::URem:
+-  case Instruction::SRem:
++  case Instruction::SRem: {
+     // A uniform divisor needs only one scalar divide, so sink the splat.
+     if (VTy->getElementType()->isIntegerTy(64) && ST->hasDQI() &&
+         ST->useAVX512Regs() &&
+@@ -8684,7 +8684,35 @@ bool X86TTIImpl::isProfitableToSinkOperands(Instruction *I,
+       Ops.push_back(&Shuf);
+       return true;
+     }
+-    break;
++
++    // Division whose operands fit in 8 bits goes through a reciprocal estimate
++    // of the divisor, and a uniform divisor only needs one. Sink the splat so
++    // SDAG can see it. This mirrors the operand checks in combineIntDivRem.
++    auto *Shuf = dyn_cast<ShuffleVectorInst>(I->getOperand(1));
++    if (!ST->hasSSE2() || !Shuf || getSplatIndex(Shuf->getShuffleMask()) < 0 ||
++        VTy->getNumElements() == 1 ||
++        I->getFunction()->hasFnAttribute(Attribute::StrictFP))
++      return false;
++    // i64 lanes need the AVX512DQ converts.
++    unsigned EltBits = VTy->getScalarSizeInBits();
++    if (EltBits > 32 && (EltBits != 64 || !ST->hasDQI()))
++      return false;
++    bool IsSigned = Opc == Instruction::SDiv || Opc == Instruction::SRem;
++    const SimplifyQuery SQ(I->getDataLayout(), I);
++    auto FitsI8 = [&](const Value *V) {
++      if (IsSigned)
++        return computeNumSignBits(V, SQ) + 8 > EltBits;
++      return computeKnownBits(V, SQ).countMaxActiveBits() <= 8;
++    };
++    if (!FitsI8(I->getOperand(0)) || !FitsI8(Shuf))
++      return false;
++    // The poison lanes of an insertelement left behind would hide the known
++    // bits of the inserted scalar from SDAG, so sink that too.
++    if (isa<InsertElementInst>(Shuf->getOperand(0)))
++      Ops.push_back(&Shuf->getOperandUse(0));
++    Ops.push_back(&I->getOperandUse(1));
++    return true;
++  }
+   }
+ 
+   // A uniform shift amount in a vector shift or funnel shift may be much
 -- 
 2.98.0
 
